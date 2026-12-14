@@ -1,6 +1,6 @@
 module zipreport-server
 
-go 1.27.3
+go 1.27.4
 
 replace github.com/ysmood/fetchup => github.com/ysmood/fetchup v0.3.0
 
@@ -8,13 +8,13 @@ require (
 	github.com/gin-gonic/gin v1.12.0
 	github.com/go-rod/rod v0.116.2
 	github.com/google/uuid v1.6.0
-	github.com/oddbit-project/blueprint v0.16.0
+	github.com/oddbit-project/blueprint v0.17.1
 	github.com/oddbit-project/blueprint/provider/httpserver v0.11.0
 	github.com/prometheus/client_golang v1.25.0
 	github.com/prometheus/client_model v0.6.3
 	github.com/rs/zerolog v1.35.1
 	github.com/stretchr/testify v1.12.1
-	golang.org/x/net v0.61.0
+	golang.org/x/net v0.62.0
 )
 
 require (
