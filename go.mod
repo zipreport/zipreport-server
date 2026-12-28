@@ -1,6 +1,6 @@
 module zipreport-server
 
-go 1.27.3
+go 1.27.5
 
 replace github.com/ysmood/fetchup => github.com/ysmood/fetchup v0.3.0
 
@@ -8,13 +8,13 @@ require (
 	github.com/gin-gonic/gin v1.12.0
 	github.com/go-rod/rod v0.116.2
 	github.com/google/uuid v1.6.0
-	github.com/oddbit-project/blueprint v0.16.0
-	github.com/oddbit-project/blueprint/provider/httpserver v0.11.0
+	github.com/oddbit-project/blueprint v0.20.0
+	github.com/oddbit-project/blueprint/provider/httpserver v0.15.0
 	github.com/prometheus/client_golang v1.25.0
 	github.com/prometheus/client_model v0.6.3
 	github.com/rs/zerolog v1.35.1
 	github.com/stretchr/testify v1.12.1
-	golang.org/x/net v0.61.0
+	golang.org/x/net v0.64.0
 )
 
 require (
@@ -25,7 +25,7 @@ require (
 	github.com/bytedance/sonic/loader v0.5.1 // indirect
 	github.com/cespare/xxhash/v2 v2.3.0 // indirect
 	github.com/cloudwego/base64x v0.1.7 // indirect
-	github.com/doug-martin/goqu/v9 v9.19.0 // indirect
+	github.com/doug-martin/goqu/v9 v9.27.1 // indirect
 	github.com/gabriel-vasile/mimetype v1.4.13 // indirect
 	github.com/gin-contrib/sse v1.1.1 // indirect
 	github.com/go-playground/locales v0.14.1 // indirect
@@ -49,10 +49,10 @@ require (
 	github.com/modern-go/concurrent v0.0.0-20180306012644-bacd9c7ef1dd // indirect
 	github.com/modern-go/reflect2 v1.0.2 // indirect
 	github.com/munnerz/goautoneg v0.0.0-20191010083416-a7dc8b61c822 // indirect
-	github.com/oddbit-project/blueprint/provider/hmacprovider v0.9.0 // indirect
-	github.com/oddbit-project/blueprint/provider/htpasswd v0.9.0 // indirect
-	github.com/oddbit-project/blueprint/provider/jwtprovider v0.9.0 // indirect
-	github.com/oddbit-project/blueprint/provider/redis v0.9.0 // indirect
+	github.com/oddbit-project/blueprint/provider/hmacprovider v0.12.0 // indirect
+	github.com/oddbit-project/blueprint/provider/htpasswd v0.12.0 // indirect
+	github.com/oddbit-project/blueprint/provider/jwtprovider v0.13.0 // indirect
+	github.com/oddbit-project/blueprint/provider/redis v0.13.0 // indirect
 	github.com/pelletier/go-toml/v2 v2.3.1 // indirect
 	github.com/pkg/errors v0.9.1 // indirect
 	github.com/prometheus/common v0.72.0 // indirect
@@ -70,11 +70,11 @@ require (
 	go.mongodb.org/mongo-driver/v2 v2.6.0 // indirect
 	go.step.sm/crypto v0.84.1 // indirect
 	go.uber.org/atomic v1.11.0 // indirect
-	go.yaml.in/yaml/v3 v3.0.5 // indirect
+	go.yaml.in/yaml/v3 v3.0.6 // indirect
 	golang.org/x/arch v0.27.0 // indirect
-	golang.org/x/crypto v0.58.0 // indirect
-	golang.org/x/sys v0.49.0 // indirect
-	golang.org/x/text v0.43.0 // indirect
+	golang.org/x/crypto v0.60.0 // indirect
+	golang.org/x/sys v0.50.0 // indirect
+	golang.org/x/text v0.44.0 // indirect
 	golang.org/x/time v0.15.0 // indirect
 	google.golang.org/protobuf v1.36.12 // indirect
 	gopkg.in/natefinch/lumberjack.v2 v2.2.1 // indirect
