@@ -1,0 +1,36 @@
+{
+  "group": "paged",
+  "note": "paged.js 0.4.3, the way Chromium users get these features today.",
+  "fonts": [
+    "LiberationSans-Regular.ttf",
+    "LiberationSans-Bold.ttf"
+  ],
+  "script": "report.html",
+  "fields": {
+    "page_size": "A4",
+    "margins": "none",
+    "js_event": "true"
+  },
+  "text": "expected.txt",
+  "assert": [
+    {
+      "type": "page_count_between",
+      "min": 8,
+      "max": 16
+    },
+    {
+      "type": "toc_numbers_match",
+      "toc_page": 1,
+      "entries": [
+        "Introduction",
+        "Methods",
+        "Results",
+        "Discussion",
+        "Appendix"
+      ]
+    }
+  ],
+  "lanes": [
+    "chromium"
+  ]
+}

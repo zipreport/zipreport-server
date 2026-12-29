@@ -1,0 +1,233 @@
+{
+  "group": "paged",
+  "css_sizes": true,
+  "timed": true,
+  "fonts": [
+    "LiberationSans-Regular.ttf",
+    "LiberationSans-Bold.ttf"
+  ],
+  "script": "report.html",
+  "fields": {
+    "page_size": "A4",
+    "margins": "standard",
+    "css_page_size": "true"
+  },
+  "text": "expected.txt",
+  "note": "One section for each feature of css-page-3, css-break-3 and css-gcpm-3, whether an engine has it or not.",
+  "assert": [
+    {
+      "type": "page_count_between",
+      "min": 20,
+      "max": 24
+    },
+    {
+      "type": "found_text",
+      "feature": ":first page: own footer",
+      "find": "SEC-COVER",
+      "area": "bottom",
+      "regex": "Cover sheet"
+    },
+    {
+      "type": "found_text",
+      "feature": ":first page: no page number",
+      "find": "SEC-COVER",
+      "area": "bottom",
+      "regex": "Page \\d+ of",
+      "not": true
+    },
+    {
+      "type": "toc_numbers_match",
+      "feature": "table of contents: target-counter()",
+      "toc_page": 2,
+      "entries": [
+        "Page selectors",
+        "Forced right page",
+        "Second right page",
+        "Landscape page",
+        "Named strings",
+        "Running element",
+        "Footnotes",
+        "Unbroken box",
+        "Heading with text",
+        "Repeated table header",
+        "Quoted heading",
+        "Leaders"
+      ]
+    },
+    {
+      "type": "found_text",
+      "feature": "page counter and total",
+      "find": "SEC-SELECTORS",
+      "area": "bottom",
+      "regex": "Page 3 of \\d+"
+    },
+    {
+      "type": "found_text",
+      "feature": "string-set: header names the section",
+      "find": "SEC-SELECTORS",
+      "area": "top",
+      "regex": "(?s)Page selectors.*Page selectors"
+    },
+    {
+      "type": "found_text",
+      "feature": ":left page footer",
+      "find": "^\\s*(.*\\n)*\\s*Contents",
+      "area": "bottom",
+      "regex": "evenside"
+    },
+    {
+      "type": "found_text",
+      "feature": ":right page footer",
+      "find": "SEC-SELECTORS",
+      "area": "bottom",
+      "regex": "oddside"
+    },
+    {
+      "type": "found_text",
+      "feature": ":nth(2) page header",
+      "find": "Contents",
+      "area": "top",
+      "regex": "second sheet"
+    },
+    {
+      "type": "found_odd",
+      "feature": "break-before: right starts on an odd page",
+      "find": "SEC-RIGHT1"
+    },
+    {
+      "type": "found_text",
+      "feature": "break-before: right adds a blank page",
+      "find": "SEC-RIGHT2",
+      "offset": -2,
+      "regex": "SEC-RIGHT1"
+    },
+    {
+      "type": "found_text",
+      "feature": ":blank page header",
+      "find": "SEC-RIGHT2",
+      "offset": -1,
+      "regex": "Intentionally blank"
+    },
+    {
+      "type": "found_boxes",
+      "feature": "all 16 margin boxes",
+      "find": "SEC-BOXES",
+      "entries": [
+        "BX01",
+        "BX02",
+        "BX03",
+        "BX04",
+        "BX05",
+        "BX06",
+        "BX07",
+        "BX08",
+        "BX09",
+        "BX10",
+        "BX11",
+        "BX12",
+        "BX13",
+        "BX14",
+        "BX15",
+        "BX16"
+      ]
+    },
+    {
+      "type": "found_size",
+      "feature": "named page: landscape among portrait",
+      "find": "SEC-WIDE",
+      "mm": [
+        297,
+        210
+      ]
+    },
+    {
+      "type": "found_size",
+      "feature": "portrait again after the landscape page",
+      "find": "SEC-STRINGS",
+      "mm": [
+        210,
+        297
+      ]
+    },
+    {
+      "type": "found_text",
+      "feature": "string(first) and string(last)",
+      "find": "SEC-STRINGS",
+      "area": "top",
+      "regex": "(?s)from apple.*to cherry"
+    },
+    {
+      "type": "found_text",
+      "feature": "running element in the header",
+      "find": "SEC-LOGO",
+      "area": "top",
+      "regex": "(?s)Runninglogo.*Running element"
+    },
+    {
+      "type": "found_text",
+      "feature": "running element not in the text",
+      "find": "SEC-LOGO",
+      "regex": "(?s)Runninglogo.*Runninglogo",
+      "not": true
+    },
+    {
+      "type": "pairs_on_same_page",
+      "feature": "footnotes on the page of their call",
+      "regex": "Call(00\\d)",
+      "second": "Note(00\\d)",
+      "min": 3
+    },
+    {
+      "type": "found_text",
+      "feature": "footnotes at the page end",
+      "find": "Call001",
+      "regex": "(?s)Call002.*Note001.*Note002"
+    },
+    {
+      "type": "found_top",
+      "feature": "the page after the footnotes starts at its top margin",
+      "find": "SEC-BOX\\b",
+      "mm": [
+        22,
+        27
+      ]
+    },
+    {
+      "type": "found_text",
+      "feature": "break-inside: avoid",
+      "find": "BOXSTART",
+      "regex": "BOXEND"
+    },
+    {
+      "type": "found_text",
+      "feature": "break-inside: avoid moves the box",
+      "find": "SEC-BOX\\b",
+      "regex": "BOXSTART",
+      "not": true
+    },
+    {
+      "type": "found_text",
+      "feature": "break-after: avoid keeps a heading with its text",
+      "find": "KEEPHEADING",
+      "regex": "KEEPTEXT"
+    },
+    {
+      "type": "found_text",
+      "feature": "table header repeated on the next page",
+      "find": "ROW60",
+      "regex": "HeadA"
+    },
+    {
+      "type": "found_text",
+      "feature": "target-text()",
+      "find": "QUOTE",
+      "regex": "QUOTE \\[Named strings\\]"
+    },
+    {
+      "type": "found_text",
+      "feature": "leader()",
+      "find": "LEADER",
+      "regex": "LEADER\\s*\\.{10,}\\s*end"
+    }
+  ]
+}

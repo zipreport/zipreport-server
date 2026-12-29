@@ -1,0 +1,16 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>css-print-marks</title>
+<style>
+@font-face { font-family: Body; src: url("fonts/LiberationSans-Regular.ttf"); font-weight: normal; }
+@font-face { font-family: Body; src: url("fonts/LiberationSans-Bold.ttf"); font-weight: bold; }
+html { font-family: Body; font-size: 11pt; -webkit-print-color-adjust: exact; print-color-adjust: exact; } body { margin: 0; } p { margin: 0 0 3mm; }
+h1 { font-size: 16pt; margin: 0 0 4mm; }
+@page { size: 198mm 285mm; margin: 20mm; bleed: 6mm; marks: crop cross; }
+.band { background: #0050c8; height: 40mm; margin: -26mm -26mm 10mm; }
+</style>
+</head>
+<body>
+<div class="band"></div>
+<p>MK-ONE The period closed with steady demand across the regions, and the figures below were checked against the ledger before release. </p>
+</body></html>

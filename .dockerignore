@@ -43,6 +43,7 @@ Thumbs.db
 
 # Test fixtures (included separately if needed)
 test/
+benchmark/
 
 # Sample files
 cmd/sample/

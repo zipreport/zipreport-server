@@ -1,0 +1,12 @@
+{
+  "lanes": [
+    {
+      "name": "chromium",
+      "image": "zipreport-server:local"
+    },
+    {
+      "name": "zchromium",
+      "image": "zipreport-server:local-zchromium"
+    }
+  ]
+}

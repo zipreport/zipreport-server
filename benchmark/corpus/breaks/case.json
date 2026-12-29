@@ -1,0 +1,45 @@
+{
+  "group": "paged",
+  "fonts": [
+    "LiberationSans-Regular.ttf",
+    "LiberationSans-Bold.ttf"
+  ],
+  "script": "report.html",
+  "fields": {
+    "page_size": "A4",
+    "margins": "none"
+  },
+  "text": "expected.txt",
+  "assert": [
+    {
+      "type": "page_count_between",
+      "min": 7,
+      "max": 7
+    },
+    {
+      "type": "text_on_page",
+      "page": 2,
+      "regex": "Bravo section"
+    },
+    {
+      "type": "text_on_page",
+      "page": 3,
+      "regex": "Delta block"
+    },
+    {
+      "type": "text_on_page",
+      "page": 5,
+      "regex": "Orphan line 1"
+    },
+    {
+      "type": "text_on_page",
+      "page": 6,
+      "regex": "Widow line 3"
+    },
+    {
+      "type": "text_on_page",
+      "page": 7,
+      "regex": "Widow line 4"
+    }
+  ]
+}

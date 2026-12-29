@@ -1,0 +1,31 @@
+{
+  "group": "paged",
+  "fonts": [
+    "LiberationSans-Regular.ttf",
+    "LiberationSans-Bold.ttf"
+  ],
+  "script": "report.html",
+  "fields": {
+    "page_size": "A4",
+    "margins": "standard"
+  },
+  "text": "expected.txt",
+  "assert": [
+    {
+      "type": "page_count_between",
+      "min": 8,
+      "max": 16
+    },
+    {
+      "type": "toc_numbers_match",
+      "toc_page": 1,
+      "entries": [
+        "Introduction",
+        "Methods",
+        "Results",
+        "Discussion",
+        "Appendix"
+      ]
+    }
+  ]
+}

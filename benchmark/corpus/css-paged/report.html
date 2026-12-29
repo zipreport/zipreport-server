@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Annual paged report</title>
+<style>
+@font-face { font-family: Body; src: url("fonts/LiberationSans-Regular.ttf"); font-weight: normal; }
+@font-face { font-family: Body; src: url("fonts/LiberationSans-Bold.ttf"); font-weight: bold; }
+body { font-family: Body; font-size: 11pt; margin: 0; }
+h1 { font-size: 16pt; margin: 0 0 4mm; break-before: page; string-set: chapter content(); }
+h1.cover, h1.toc { string-set: none; } h1.cover { break-before: auto; }
+nav a { display: block; color: #000; text-decoration: none; margin-bottom: 2mm; }
+nav a::after { content: " ...... " target-counter(attr(href), page); }
+
+@page { size: A4; margin: 25mm 25mm 30mm; font-family: Body; font-size: 9pt;
+  @top-center { content: string(chapter); font-family: Body; font-size: 9pt; }
+  @bottom-center { content: "Page " counter(page) " of " counter(pages); font-family: Body; font-size: 9pt; } }
+@page :first { @bottom-center { content: "Cover sheet"; } }
+@page :left { @bottom-left { content: "evenside"; font-family: Body; font-size: 9pt; } }
+@page :right { @bottom-right { content: "oddside"; font-family: Body; font-size: 9pt; } }
+@page :blank { @top-center { content: "Intentionally blank"; } }
+@page :nth(2) { @top-right { content: "second sheet"; font-family: Body; font-size: 9pt; } }
+.right { break-before: right; }
+section h1 { break-before: auto; } /* the page name breaks */
+
+@page sixteen { size: A4; margin: 25mm 25mm 30mm;
+  @top-left-corner { content: "BX01"; font-family: Body; font-size: 8pt; }
+  @top-left { content: "BX02"; font-family: Body; font-size: 8pt; }
+  @top-center { content: "BX03"; font-family: Body; font-size: 8pt; }
+  @top-right { content: "BX04"; font-family: Body; font-size: 8pt; }
+  @top-right-corner { content: "BX05"; font-family: Body; font-size: 8pt; }
+  @right-top { content: "BX06"; font-family: Body; font-size: 8pt; }
+  @right-middle { content: "BX07"; font-family: Body; font-size: 8pt; }
+  @right-bottom { content: "BX08"; font-family: Body; font-size: 8pt; }
+  @bottom-right-corner { content: "BX09"; font-family: Body; font-size: 8pt; }
+  @bottom-right { content: "BX10"; font-family: Body; font-size: 8pt; }
+  @bottom-center { content: "BX11"; font-family: Body; font-size: 8pt; }
+  @bottom-left { content: "BX12"; font-family: Body; font-size: 8pt; }
+  @bottom-left-corner { content: "BX13"; font-family: Body; font-size: 8pt; }
+  @left-bottom { content: "BX14"; font-family: Body; font-size: 8pt; }
+  @left-middle { content: "BX15"; font-family: Body; font-size: 8pt; }
+  @left-top { content: "BX16"; font-family: Body; font-size: 8pt; } }
+.sixteen { page: sixteen; }
+@page wide { size: A4 landscape; margin: 25mm; }
+.wide { page: wide; }
+
+.item { string-set: item content(); }
+@page strings { @top-left { content: "from " string(item, first); font-family: Body; font-size: 9pt; }
+  @top-right { content: "to " string(item, last); font-family: Body; font-size: 9pt; } }
+.strings { page: strings; }
+
+.logo { position: running(logo); font-weight: bold; font-size: 9pt; }
+@page logo { @top-left { content: element(logo); } }
+.withlogo { page: logo; }
+
+.fn { float: footnote; font-size: 9pt; }
+.space { background: #eee; }
+.whole { break-inside: avoid; border: 1px solid #000; height: 80mm; position: relative; }
+.whole p + p { position: absolute; bottom: 0; }
+h2 { font-size: 12pt; break-after: avoid; margin: 0; }
+table { width: 100%; border-collapse: collapse; } td, th { border: 1px solid #999; padding: 2mm; text-align: left; }
+.quote::after { content: " [" target-text(attr(href)) "]"; }
+.leader::after { content: leader('.') "end"; }
+</style>
+</head>
+<body>
+<h1 class="cover">Annual paged report</h1>
+<p>SEC-COVER The period closed with steady demand across the regions, and the figures below were checked against the ledger before release. </p>
+<h1 class="toc">Contents</h1>
+<nav>
+<a href="#s0">Page selectors</a>
+<a href="#s1">Forced right page</a>
+<a href="#s2">Second right page</a>
+<a href="#s3">All margin boxes</a>
+<a href="#s4">Landscape page</a>
+<a href="#s5">Named strings</a>
+<a href="#s6">Running element</a>
+<a href="#s7">Footnotes</a>
+<a href="#s8">Unbroken box</a>
+<a href="#s9">Heading with text</a>
+<a href="#s10">Repeated table header</a>
+<a href="#s11">Quoted heading</a>
+<a href="#s12">Leaders</a>
+</nav>
+<h1 id="s0">Page selectors</h1>
+<p>SEC-SELECTORS The period closed with steady demand across the regions, and the figures below were checked against the ledger before release. </p>
+<h1 id="s1" class="right">Forced right page</h1>
+<p>SEC-RIGHT1 The period closed with steady demand across the regions, and the figures below were checked against the ledger before release. </p>
+<h1 id="s2" class="right">Second right page</h1>
+<p>SEC-RIGHT2 The period closed with steady demand across the regions, and the figures below were checked against the ledger before release. </p>
+<section class="sixteen">
+<h1 id="s3">All margin boxes</h1>
+<p>SEC-BOXES The period closed with steady demand across the regions, and the figures below were checked against the ledger before release. </p>
+</section>
+<section class="wide">
+<h1 id="s4">Landscape page</h1>
+<p>SEC-WIDE The period closed with steady demand across the regions, and the figures below were checked against the ledger before release. </p>
+</section>
+<section class="strings">
+<h1 id="s5">Named strings</h1>
+<p>SEC-STRINGS The period closed with steady demand across the regions, and the figures below were checked against the ledger before release. </p>
+<p class="item">apple</p>
+<p class="item">banana</p>
+<p class="item">cherry</p>
+</section>
+<section class="withlogo">
+<h1 id="s6">Running element</h1>
+<div class="logo">Runninglogo</div>
+<p>SEC-LOGO The period closed with steady demand across the regions, and the figures below were checked against the ledger before release. </p>
+</section>
+<h1 id="s7">Footnotes</h1>
+<p>SEC-NOTES The period closed with steady demand across the regions, and the figures below were checked against the ledger before release. </p>
+<p>Call001<span class="fn">Note001 source of the figure.</span> The period closed with steady demand across the regions, and the figures below were checked against the ledger before release. </p>
+<div class="space" style="height: 95mm"></div>
+<p>Call002<span class="fn">Note002 source of the figure.</span> The period closed with steady demand across the regions, and the figures below were checked against the ledger before release. </p>
+<div class="space" style="height: 95mm"></div>
+<p>Call003<span class="fn">Note003 source of the figure.</span> The period closed with steady demand across the regions, and the figures below were checked against the ledger before release. </p>
+<div class="space" style="height: 95mm"></div>
+<h1 id="s8">Unbroken box</h1>
+<p>SEC-BOX The period closed with steady demand across the regions, and the figures below were checked against the ledger before release. </p>
+<div class="space" style="height: 150mm"></div>
+<div class="whole"><p>BOXSTART</p><p>BOXEND</p></div>
+<h1 id="s9">Heading with text</h1>
+<p>SEC-KEEP The period closed with steady demand across the regions, and the figures below were checked against the ledger before release. </p>
+<div class="space" style="height: 206mm"></div>
+<h2>KEEPHEADING</h2>
+<p style="margin: 0; orphans: 3">KEEPTEXT The period closed with steady demand across the regions, and the figures below were checked against the ledger before release. The period closed with steady demand across the regions, and the figures below were checked against the ledger before release. The period closed with steady demand across the regions, and the figures below were checked against the ledger before release. The period closed with steady demand across the regions, and the figures below were checked against the ledger before release. </p>
+<h1 id="s10">Repeated table header</h1>
+<p>SEC-TABLE The period closed with steady demand across the regions, and the figures below were checked against the ledger before release. </p>
+<table><thead><tr><th>HeadA</th><th>HeadB</th></tr></thead><tbody>
+<tr><td>ROW01</td><td>steady demand</td></tr>
+<tr><td>ROW02</td><td>steady demand</td></tr>
+<tr><td>ROW03</td><td>steady demand</td></tr>
+<tr><td>ROW04</td><td>steady demand</td></tr>
+<tr><td>ROW05</td><td>steady demand</td></tr>
+<tr><td>ROW06</td><td>steady demand</td></tr>
+<tr><td>ROW07</td><td>steady demand</td></tr>
+<tr><td>ROW08</td><td>steady demand</td></tr>
+<tr><td>ROW09</td><td>steady demand</td></tr>
+<tr><td>ROW10</td><td>steady demand</td></tr>
+<tr><td>ROW11</td><td>steady demand</td></tr>
+<tr><td>ROW12</td><td>steady demand</td></tr>
+<tr><td>ROW13</td><td>steady demand</td></tr>
+<tr><td>ROW14</td><td>steady demand</td></tr>
+<tr><td>ROW15</td><td>steady demand</td></tr>
+<tr><td>ROW16</td><td>steady demand</td></tr>
+<tr><td>ROW17</td><td>steady demand</td></tr>
+<tr><td>ROW18</td><td>steady demand</td></tr>
+<tr><td>ROW19</td><td>steady demand</td></tr>
+<tr><td>ROW20</td><td>steady demand</td></tr>
+<tr><td>ROW21</td><td>steady demand</td></tr>
+<tr><td>ROW22</td><td>steady demand</td></tr>
+<tr><td>ROW23</td><td>steady demand</td></tr>
+<tr><td>ROW24</td><td>steady demand</td></tr>
+<tr><td>ROW25</td><td>steady demand</td></tr>
+<tr><td>ROW26</td><td>steady demand</td></tr>
+<tr><td>ROW27</td><td>steady demand</td></tr>
+<tr><td>ROW28</td><td>steady demand</td></tr>
+<tr><td>ROW29</td><td>steady demand</td></tr>
+<tr><td>ROW30</td><td>steady demand</td></tr>
+<tr><td>ROW31</td><td>steady demand</td></tr>
+<tr><td>ROW32</td><td>steady demand</td></tr>
+<tr><td>ROW33</td><td>steady demand</td></tr>
+<tr><td>ROW34</td><td>steady demand</td></tr>
+<tr><td>ROW35</td><td>steady demand</td></tr>
+<tr><td>ROW36</td><td>steady demand</td></tr>
+<tr><td>ROW37</td><td>steady demand</td></tr>
+<tr><td>ROW38</td><td>steady demand</td></tr>
+<tr><td>ROW39</td><td>steady demand</td></tr>
+<tr><td>ROW40</td><td>steady demand</td></tr>
+<tr><td>ROW41</td><td>steady demand</td></tr>
+<tr><td>ROW42</td><td>steady demand</td></tr>
+<tr><td>ROW43</td><td>steady demand</td></tr>
+<tr><td>ROW44</td><td>steady demand</td></tr>
+<tr><td>ROW45</td><td>steady demand</td></tr>
+<tr><td>ROW46</td><td>steady demand</td></tr>
+<tr><td>ROW47</td><td>steady demand</td></tr>
+<tr><td>ROW48</td><td>steady demand</td></tr>
+<tr><td>ROW49</td><td>steady demand</td></tr>
+<tr><td>ROW50</td><td>steady demand</td></tr>
+<tr><td>ROW51</td><td>steady demand</td></tr>
+<tr><td>ROW52</td><td>steady demand</td></tr>
+<tr><td>ROW53</td><td>steady demand</td></tr>
+<tr><td>ROW54</td><td>steady demand</td></tr>
+<tr><td>ROW55</td><td>steady demand</td></tr>
+<tr><td>ROW56</td><td>steady demand</td></tr>
+<tr><td>ROW57</td><td>steady demand</td></tr>
+<tr><td>ROW58</td><td>steady demand</td></tr>
+<tr><td>ROW59</td><td>steady demand</td></tr>
+<tr><td>ROW60</td><td>steady demand</td></tr>
+</tbody></table>
+<h1 id="s11">Quoted heading</h1>
+<p>SEC-QUOTE The period closed with steady demand across the regions, and the figures below were checked against the ledger before release. </p>
+<p><a class="quote" href="#s5">QUOTE</a></p>
+<h1 id="s12">Leaders</h1>
+<p>SEC-LEADER The period closed with steady demand across the regions, and the figures below were checked against the ledger before release. </p>
+<p class="leader">LEADER</p>
+</body></html>

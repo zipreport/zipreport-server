@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Long book</title>
+<style>
+@font-face { font-family: Body; src: url("fonts/LiberationSans-Regular.ttf"); font-weight: normal; }
+@font-face { font-family: Body; src: url("fonts/LiberationSans-Bold.ttf"); font-weight: bold; }
+body { font-family: Body; font-size: 11pt; margin: 0; line-height: 1.4; }
+h1 { font-size: 18pt; margin: 0 0 6mm; break-before: page; string-set: chapter content(); }
+h1.cover, h1.toc { string-set: none; } h1.cover { break-before: auto; }
+h2 { font-size: 13pt; break-after: avoid; } p { orphans: 3; widows: 3; text-align: justify; }
+nav a { display: block; color: #000; text-decoration: none; margin-bottom: 2mm; }
+nav a::after { content: " ...... " target-counter(attr(href), page); }
+.fn { float: footnote; font-size: 9pt; }
+table { width: 100%; border-collapse: collapse; break-inside: avoid; } td, th { border: 1px solid #999; padding: 1.5mm; text-align: left; }
+figure { margin: 5mm 0; break-inside: avoid; }
+@page { size: A4; margin: 25mm 25mm 30mm;
+  @top-center { content: string(chapter); font-family: Body; font-size: 9pt; }
+  @bottom-center { content: "Page " counter(page) " of " counter(pages); font-family: Body; font-size: 9pt; } }
+@page :first { @bottom-center { content: none; } }
+</style>
+</head>
+<body>
+<h1 class="cover">Long book</h1>
+<p>Cover text.</p>
+<h1 class="toc">Contents</h1>
+<nav>
+{{toc}}</nav>
+{{body}}
+</body></html>

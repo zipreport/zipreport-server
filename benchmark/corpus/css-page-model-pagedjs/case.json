@@ -1,0 +1,223 @@
+{
+  "group": "paged",
+  "css_sizes": true,
+  "note": "The document of css-page-model with the paged.js 0.4.3 polyfill.",
+  "fonts": [
+    "LiberationSans-Regular.ttf",
+    "LiberationSans-Bold.ttf"
+  ],
+  "script": "report.html",
+  "fields": {
+    "page_size": "A4",
+    "margins": "none",
+    "js_event": "true",
+    "css_page_size": "true"
+  },
+  "text": "expected.txt",
+  "assert": [
+    {
+      "type": "found_text",
+      "feature": ":first overrides a margin box",
+      "find": "PM-FIRST",
+      "regex": "firsthead",
+      "area": "top"
+    },
+    {
+      "type": "all",
+      "feature": "cascade: :first keeps the colour of the base rule",
+      "all": [
+        {
+          "type": "found_text",
+          "feature": "",
+          "find": "PM-FIRST",
+          "regex": "firsthead"
+        },
+        {
+          "type": "found_color",
+          "feature": "",
+          "find": "PM-FIRST",
+          "color": "c80000",
+          "mm": [
+            24,
+            3,
+            80,
+            24
+          ],
+          "share": 0.0004
+        }
+      ]
+    },
+    {
+      "type": "all",
+      "feature": ":left and :right",
+      "all": [
+        {
+          "type": "found_text",
+          "feature": "",
+          "find": "PM-FIRST",
+          "regex": "righty"
+        },
+        {
+          "type": "found_text",
+          "feature": "",
+          "not": true,
+          "find": "PM-FIRST",
+          "regex": "lefty"
+        },
+        {
+          "type": "found_text",
+          "feature": "",
+          "find": "PM-SECOND",
+          "regex": "lefty"
+        },
+        {
+          "type": "found_text",
+          "feature": "",
+          "not": true,
+          "find": "PM-SECOND",
+          "regex": "righty"
+        }
+      ]
+    },
+    {
+      "type": "all",
+      "feature": ":nth(3n)",
+      "all": [
+        {
+          "type": "found_text",
+          "feature": "",
+          "find": "PM-THIRD",
+          "regex": "third"
+        },
+        {
+          "type": "found_text",
+          "feature": "",
+          "not": true,
+          "find": "PM-SECOND",
+          "regex": "third"
+        },
+        {
+          "type": "found_text",
+          "feature": "",
+          "not": true,
+          "find": "PM-FIRST",
+          "regex": "third"
+        }
+      ]
+    },
+    {
+      "type": "found_odd",
+      "feature": "break-before: right",
+      "find": "PM-RIGHT"
+    },
+    {
+      "type": "all",
+      "feature": "break-before: left",
+      "all": [
+        {
+          "type": "found_text",
+          "feature": "",
+          "find": "PM-LEFT",
+          "regex": "lefty"
+        },
+        {
+          "type": "found_text",
+          "feature": "",
+          "not": true,
+          "find": "PM-LEFT",
+          "regex": "righty"
+        }
+      ]
+    },
+    {
+      "type": "all",
+      "feature": "break-before: recto",
+      "all": [
+        {
+          "type": "found_odd",
+          "feature": "",
+          "find": "PM-RECTO"
+        }
+      ]
+    },
+    {
+      "type": "all",
+      "feature": "break-before: verso",
+      "all": [
+        {
+          "type": "found_text",
+          "feature": "",
+          "find": "PM-VERSO",
+          "regex": "lefty"
+        },
+        {
+          "type": "found_text",
+          "feature": "",
+          "not": true,
+          "find": "PM-VERSO",
+          "regex": "righty"
+        }
+      ]
+    },
+    {
+      "type": "found_text",
+      "feature": ":blank",
+      "find": "PM-RECTO|PM-RIGHT",
+      "regex": "blankpage",
+      "offset": -1
+    },
+    {
+      "type": "found_text",
+      "feature": "named page: margin box on a later page",
+      "find": "PM-CHAPTEREND",
+      "regex": "chapterpage"
+    },
+    {
+      "type": "found_text",
+      "feature": "named page with :first",
+      "find": "PM-CHAPTER\\b",
+      "regex": "chapterfirst"
+    },
+    {
+      "type": "found_text",
+      "feature": "base rule again after named pages",
+      "find": "PM-RESET",
+      "regex": "basehead"
+    },
+    {
+      "type": "found_text",
+      "feature": "counter-reset: page",
+      "find": "PM-RESET",
+      "regex": "n4[12]/"
+    },
+    {
+      "type": "all",
+      "feature": "position: fixed on every page",
+      "all": [
+        {
+          "type": "found_text",
+          "feature": "",
+          "find": "PM-FIRST",
+          "regex": "Fixedmark"
+        },
+        {
+          "type": "found_text",
+          "feature": "",
+          "find": "PM-SECOND",
+          "regex": "Fixedmark"
+        },
+        {
+          "type": "found_text",
+          "feature": "",
+          "find": "PM-PLAIN",
+          "regex": "Fixedmark"
+        }
+      ]
+    }
+  ],
+  "source": "css-page-model",
+  "pagedjs": true,
+  "lanes": [
+    "chromium"
+  ]
+}

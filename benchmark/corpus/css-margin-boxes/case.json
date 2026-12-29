@@ -1,0 +1,448 @@
+{
+  "group": "paged",
+  "css_sizes": true,
+  "note": "All 16 page margin boxes, their styles and their content values.",
+  "fonts": [
+    "LiberationSans-Regular.ttf",
+    "LiberationSans-Bold.ttf"
+  ],
+  "script": "report.html",
+  "fields": {
+    "page_size": "A4",
+    "margins": "standard",
+    "css_page_size": "true"
+  },
+  "text": "expected.txt",
+  "assert": [
+    {
+      "type": "found_word",
+      "feature": "@top-left-corner",
+      "find": "MB-ALL\\b",
+      "regex": "^BX01",
+      "mm": [
+        0,
+        0,
+        30,
+        30
+      ]
+    },
+    {
+      "type": "found_word",
+      "feature": "@top-left",
+      "find": "MB-ALL\\b",
+      "regex": "^BX02",
+      "mm": [
+        30,
+        0,
+        80,
+        30
+      ]
+    },
+    {
+      "type": "found_word",
+      "feature": "@top-center",
+      "find": "MB-ALL\\b",
+      "regex": "^BX03",
+      "mm": [
+        80,
+        0,
+        130,
+        30
+      ]
+    },
+    {
+      "type": "found_word",
+      "feature": "@top-right",
+      "find": "MB-ALL\\b",
+      "regex": "^BX04",
+      "mm": [
+        130,
+        0,
+        180,
+        30
+      ]
+    },
+    {
+      "type": "found_word",
+      "feature": "@top-right-corner",
+      "find": "MB-ALL\\b",
+      "regex": "^BX05",
+      "mm": [
+        180,
+        0,
+        210,
+        30
+      ]
+    },
+    {
+      "type": "found_word",
+      "feature": "@right-top",
+      "find": "MB-ALL\\b",
+      "regex": "^BX06",
+      "mm": [
+        180,
+        30,
+        210,
+        110
+      ]
+    },
+    {
+      "type": "found_word",
+      "feature": "@right-middle",
+      "find": "MB-ALL\\b",
+      "regex": "^BX07",
+      "mm": [
+        180,
+        110,
+        210,
+        188
+      ]
+    },
+    {
+      "type": "found_word",
+      "feature": "@right-bottom",
+      "find": "MB-ALL\\b",
+      "regex": "^BX08",
+      "mm": [
+        180,
+        188,
+        210,
+        267
+      ]
+    },
+    {
+      "type": "found_word",
+      "feature": "@bottom-right-corner",
+      "find": "MB-ALL\\b",
+      "regex": "^BX09",
+      "mm": [
+        180,
+        267,
+        210,
+        297
+      ]
+    },
+    {
+      "type": "found_word",
+      "feature": "@bottom-right",
+      "find": "MB-ALL\\b",
+      "regex": "^BX10",
+      "mm": [
+        130,
+        267,
+        180,
+        297
+      ]
+    },
+    {
+      "type": "found_word",
+      "feature": "@bottom-center",
+      "find": "MB-ALL\\b",
+      "regex": "^BX11",
+      "mm": [
+        80,
+        267,
+        130,
+        297
+      ]
+    },
+    {
+      "type": "found_word",
+      "feature": "@bottom-left",
+      "find": "MB-ALL\\b",
+      "regex": "^BX12",
+      "mm": [
+        30,
+        267,
+        80,
+        297
+      ]
+    },
+    {
+      "type": "found_word",
+      "feature": "@bottom-left-corner",
+      "find": "MB-ALL\\b",
+      "regex": "^BX13",
+      "mm": [
+        0,
+        267,
+        30,
+        297
+      ]
+    },
+    {
+      "type": "found_word",
+      "feature": "@left-bottom",
+      "find": "MB-ALL\\b",
+      "regex": "^BX14",
+      "mm": [
+        0,
+        188,
+        30,
+        267
+      ]
+    },
+    {
+      "type": "found_word",
+      "feature": "@left-middle",
+      "find": "MB-ALL\\b",
+      "regex": "^BX15",
+      "mm": [
+        0,
+        110,
+        30,
+        188
+      ]
+    },
+    {
+      "type": "found_word",
+      "feature": "@left-top",
+      "find": "MB-ALL\\b",
+      "regex": "^BX16",
+      "mm": [
+        0,
+        30,
+        30,
+        110
+      ]
+    },
+    {
+      "type": "all",
+      "feature": "default text-align of the three top boxes",
+      "all": [
+        {
+          "type": "found_word",
+          "feature": "",
+          "find": "MB-ALIGN\\b",
+          "regex": "ALEFT",
+          "mm": [
+            30,
+            0,
+            50,
+            30
+          ]
+        },
+        {
+          "type": "found_word",
+          "feature": "",
+          "find": "MB-ALIGN\\b",
+          "regex": "AMID",
+          "mm": [
+            95,
+            0,
+            115,
+            30
+          ]
+        },
+        {
+          "type": "found_word",
+          "feature": "",
+          "find": "MB-ALIGN\\b",
+          "regex": "ARIGHT",
+          "mm": [
+            160,
+            0,
+            180,
+            30
+          ]
+        }
+      ]
+    },
+    {
+      "type": "all",
+      "feature": "text-align and width",
+      "all": [
+        {
+          "type": "found_word",
+          "feature": "",
+          "find": "MB-ALIGNB\\b",
+          "regex": "BRIGHT",
+          "mm": [
+            60,
+            0,
+            82,
+            30
+          ]
+        },
+        {
+          "type": "found_word",
+          "feature": "",
+          "find": "MB-ALIGNB\\b",
+          "regex": "BLEFT",
+          "mm": [
+            128,
+            0,
+            150,
+            30
+          ]
+        }
+      ]
+    },
+    {
+      "type": "all",
+      "feature": "vertical-align",
+      "all": [
+        {
+          "type": "found_word",
+          "feature": "",
+          "find": "MB-VALIGN\\b",
+          "regex": "VTOP",
+          "mm": [
+            30,
+            0,
+            80,
+            8
+          ]
+        },
+        {
+          "type": "found_word",
+          "feature": "",
+          "find": "MB-VALIGN\\b",
+          "regex": "VMID",
+          "mm": [
+            80,
+            11,
+            130,
+            19
+          ]
+        },
+        {
+          "type": "found_word",
+          "feature": "",
+          "find": "MB-VALIGN\\b",
+          "regex": "VBOT",
+          "mm": [
+            130,
+            22,
+            180,
+            30
+          ]
+        }
+      ]
+    },
+    {
+      "type": "found_color",
+      "feature": "color and font",
+      "find": "MB-FONT\\b",
+      "color": "c80000",
+      "mm": [
+        30,
+        5,
+        80,
+        25
+      ],
+      "share": 0.02
+    },
+    {
+      "type": "all",
+      "feature": "long content wraps",
+      "all": [
+        {
+          "type": "found_word",
+          "feature": "",
+          "find": "MB-LONG\\b",
+          "regex": "WRAPSTART",
+          "mm": [
+            30,
+            0,
+            80,
+            30
+          ]
+        },
+        {
+          "type": "found_word",
+          "feature": "",
+          "find": "MB-LONG\\b",
+          "regex": "WRAPEND",
+          "mm": [
+            30,
+            0,
+            80,
+            30
+          ]
+        }
+      ]
+    },
+    {
+      "type": "found_text",
+      "feature": "var()",
+      "find": "MB-VALUES\\b",
+      "regex": "Accounts"
+    },
+    {
+      "type": "found_text",
+      "feature": "var() with a fallback",
+      "find": "MB-VALUES\\b",
+      "regex": "Fallback"
+    },
+    {
+      "type": "found_text",
+      "feature": "joined strings",
+      "find": "MB-VALUES\\b",
+      "regex": "joinedtext"
+    },
+    {
+      "type": "found_text",
+      "feature": "a string with counter(page) in it",
+      "find": "MB-VALUES\\b",
+      "regex": "counter\\(page\\) literal"
+    },
+    {
+      "type": "found_text",
+      "feature": "alternative text",
+      "find": "MB-ALT\\b",
+      "regex": "shown(?s:.*)MB-ALT"
+    },
+    {
+      "type": "reference",
+      "feature": "counter(page, lower-roman)",
+      "regex": "rom-(\\w+)-",
+      "second": "MB-ROMAN\\b"
+    },
+    {
+      "type": "found_text",
+      "feature": "other counters",
+      "find": "MB-CUSTOM\\b",
+      "regex": "sect-7-"
+    },
+    {
+      "type": "found_color",
+      "feature": "url() image",
+      "find": "MB-IMAGE\\b",
+      "color": "008c3c",
+      "mm": [
+        28,
+        2,
+        82,
+        29
+      ],
+      "share": 0.005
+    },
+    {
+      "type": "found_color",
+      "feature": "background",
+      "find": "MB-DECO\\b",
+      "color": "0050c8",
+      "mm": [
+        28,
+        0,
+        82,
+        30
+      ],
+      "share": 0.01
+    },
+    {
+      "type": "found_color",
+      "feature": "border",
+      "find": "MB-DECO\\b",
+      "color": "c80000",
+      "mm": [
+        28,
+        0,
+        82,
+        31
+      ],
+      "share": 0.005
+    }
+  ]
+}
