@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- New `zipReport.browserPath` (or `ZIPREPORT_BROWSER`) runs another Chromium binary, such as zchromium, instead of the pinned Chrome; `make docker-zchromium` builds an image with it
+- New request field `css_page_size`: with `true` the `@page` size and margins of the document win over `page_size` and `margins`. The default is unchanged
+- `benchmark/` compares the speed and the output of the server with the pinned Chrome and with zchromium
+
 ## [3.1.0]
 
 ### Added

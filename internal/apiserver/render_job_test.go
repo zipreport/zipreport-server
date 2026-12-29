@@ -103,6 +103,11 @@ func TestBuildRenderJob_LandscapeParsing(t *testing.T) {
 	})
 }
 
+func TestBuildRenderJob_CSSPageSize(t *testing.T) {
+	assert.False(t, parseJob(t, nil).CSSPageSize)
+	assert.True(t, parseJob(t, map[string]string{ParamCSSPageSize: "true"}).CSSPageSize)
+}
+
 func TestBuildRenderJob_RejectsNonFiniteMargins(t *testing.T) {
 	for _, v := range []string{"NaN", "Inf", "-Inf"} {
 		t.Run(v, func(t *testing.T) {

@@ -1,0 +1,10 @@
+# zipreport-server with zchromium in place of the pinned Chrome (linux/amd64 only). The context is the directory of the
+# zchromium archive; see "Using zchromium" in README.md.
+ARG BASE=zipreport-server:local
+FROM ${BASE}
+ARG ARCHIVE
+USER root
+ADD ${ARCHIVE} /opt/
+RUN ln -s /opt/zchromium-*/ /opt/zchromium && /opt/zchromium/headless_shell --version
+ENV ZIPREPORT_BROWSER=/opt/zchromium/headless_shell
+USER zipreport

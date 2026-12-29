@@ -84,7 +84,7 @@ func (z *ZipReport) Build(appName string) {
 			cfg.ZipReport.BaseHttpPort, cfg.ZipReport.BaseHttpPort+cfg.ZipReport.Concurrency-1, lo, hi, lo,
 			cfg.ZipReport.BaseHttpPort, cfg.ZipReport.BaseHttpPort+cfg.ZipReport.Concurrency-1))
 	}
-	zptEngine := render.NewEngine(engineCtx, cfg.ZipReport.Concurrency, cfg.ZipReport.BaseHttpPort, metrics, z.logger)
+	zptEngine := render.NewEngineWithBrowser(engineCtx, cfg.ZipReport.BrowserPath, cfg.ZipReport.Concurrency, cfg.ZipReport.BaseHttpPort, metrics, z.logger)
 	z.AbortFatal(ConfigureEngine(zptEngine, cfg))
 	if up := zptEngine.EgressPolicy().Upstream; up != nil {
 		z.logger.Info("egress upstream proxy enabled", upstreamLogKV(up))

@@ -65,13 +65,20 @@ type Engine struct {
 }
 
 func NewEngine(ctx context.Context, concurrency int, basePort int, m *monitor.Metrics, logger *log.Logger) *Engine {
+	return NewEngineWithBrowser(ctx, "", concurrency, basePort, m, logger)
+}
+
+// NewEngineWithBrowser is NewEngine with the browser at bin; "" means the pinned Chrome.
+func NewEngineWithBrowser(ctx context.Context, bin string, concurrency int, basePort int, m *monitor.Metrics, logger *log.Logger) *Engine {
 	if logger == nil {
 		logger = log.New("zipreport-engine")
 	}
 
-	bin, err := browserBin()
-	if err != nil {
-		panic(err)
+	if bin == "" {
+		var err error
+		if bin, err = browserBin(); err != nil {
+			panic(err)
+		}
 	}
 
 	// Check if we need to create a shared launcher with --no-sandbox

@@ -19,6 +19,8 @@ make test-fixtures      # Regenerate .zpt fixtures from source HTML files
 make fmt                # Format code
 make lint               # Run golangci-lint and govulncheck (requires golangci-lint 2.15.0 built with go >= go.mod, govulncheck 1.9.0; the target checks and prints install commands)
 make docker             # Build Docker image
+make docker-zchromium   # Image with zchromium instead of Chrome (ZCHROMIUM=<archive>)
+make bench              # Speed and output of Chrome against zchromium (ZCHROMIUM=<archive>; benchmark/README.md)
 make certificate        # Generate self-signed TLS certificates
 ```
 
@@ -84,7 +86,7 @@ Key runtime settings in `zipReport`: `concurrency` (pool size), `baseHttpPort` (
 
 **Environment Variable Override**: `ZIPREPORT_API_KEY` overrides `apiServer.authTokenSecret`, useful for Docker
 deployments without a config file mount. `ZIPREPORT_UPSTREAM_PROXY` overrides `zipReport.upstreamProxy.url` (keeps the
-proxy password out of the file).
+proxy password out of the file). `ZIPREPORT_BROWSER` overrides `zipReport.browserPath` (another browser than the pinned Chrome).
 
 ### Test Structure
 

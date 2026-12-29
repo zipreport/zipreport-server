@@ -173,6 +173,7 @@ that signals after drawing its dynamic content (such as canvas elements) gets th
 | timeout_js        | No        | JavaScript event timeout, in seconds (default 30s, see below) |
 | js_event          | No        | If true, wait for the javascript event (see below)            |
 | ignore_ssl_errors | No        | If true, ssl errors in referenced resources will be ignored   |
+| css_page_size     | No        | If true, the `@page` size and margins of the document win over the request (default false) |
 
 **Limits**
 
@@ -438,8 +439,24 @@ Stable entry of [`last-known-good-versions.json`](https://googlechromelabs.githu
 update the SHA-256 of every platform's zip in the `checksums` map next to it (downloads that do not match are refused,
 including the one in the Docker build), update the expected URLs and `chrome-<Version>` directory in
 `test/browser_test.go`, and rebuild. The cache directory is named after the version
-(`~/.cache/rod/browser/chrome-<Version>`), so a bump never reuses a stale binary. The server always uses this pinned
-build; the `bin=` option of rod's `rod` environment variable is ignored.
+(`~/.cache/rod/browser/chrome-<Version>`), so a bump never reuses a stale binary. The server uses this pinned
+build unless `zipReport.browserPath` names another browser; the `bin=` option of rod's `rod` environment variable is
+ignored.
+
+### Using zchromium
+
+zchromium is a Chromium with more of CSS paged media: footnotes, running headers, page references and leaders without
+paged.js. Unpack its archive and name the binary in `zipReport.browserPath` or `ZIPREPORT_BROWSER`; clients should send
+`css_page_size=true`, so that the page sizes of the document count. Linux x86-64 only.
+
+```shell
+ZIPREPORT_BROWSER=/opt/zchromium/headless_shell ./bin/zipreport-server -c config/config.json
+
+# A Docker image with zchromium: zipreport-server:<version>-zchromium
+make docker-zchromium ZCHROMIUM=path/to/zchromium-VERSION-linux-x64.tar.gz
+```
+
+[benchmark/](./benchmark/README.md) compares its speed and output with the pinned Chrome.
 
 ### Generate Self-Signed Certificates
 

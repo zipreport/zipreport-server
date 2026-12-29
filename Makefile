@@ -9,7 +9,7 @@ GOVULNCHECK_VERSION ?= 1.9.0
 VERSION ?= $(shell git describe --tags --always --dirty 2>/dev/null || echo "dev")
 LDFLAGS = -ldflags="-s -w -X main.Version=$(VERSION)"
 
-.PHONY: all build test test-integration test-short test-upstream test-fixtures clean fmt lint docker certificate
+.PHONY: all build test test-integration test-short test-upstream test-fixtures clean fmt lint docker docker-zchromium bench bench-quick bench-images certificate
 
 all: build
 
@@ -18,13 +18,13 @@ build:
 	$(GOBUILD) -ldflags="-s -w" -o bin/browser-update ./cmd/browser-update/main.go
 
 test:
-	$(GOTEST) -v -p 1 ./test/... ./internal/... ./pkg/...
+	$(GOTEST) -v -p 1 ./test/... ./internal/... ./pkg/... ./benchmark/...
 
 test-integration:
-	$(GOTEST) -v -p 1 -timeout=10m ./test/... ./internal/... ./pkg/...
+	$(GOTEST) -v -p 1 -timeout=10m ./test/... ./internal/... ./pkg/... ./benchmark/...
 
 test-short:
-	$(GOTEST) -v -short -p 1 ./test/... ./internal/... ./pkg/...
+	$(GOTEST) -v -short -p 1 ./test/... ./internal/... ./pkg/... ./benchmark/...
 
 UPSTREAM_COMPOSE = docker compose -f test/upstream/docker-compose.yml
 # CI pre-builds the image with a layer cache and passes UPSTREAM_BUILD=
@@ -69,6 +69,36 @@ lint:
 
 docker:
 	docker build --build-arg VERSION=$(VERSION) -t zipreport-server:$(VERSION) .
+
+# The server with zchromium instead of the pinned Chrome: make docker-zchromium ZCHROMIUM=path/to/zchromium-VERSION-linux-x64.tar.gz
+ZCHROMIUM ?=
+ZCHROMIUM_BASE ?= zipreport-server:$(VERSION)
+
+docker-zchromium: docker
+	@test -f "$(ZCHROMIUM)" || { echo "set ZCHROMIUM to the zchromium archive"; exit 1; }
+	docker build -f Dockerfile.zchromium --build-arg BASE=$(ZCHROMIUM_BASE) --build-arg ARCHIVE="$(notdir $(ZCHROMIUM))" \
+	      -t zipreport-server:$(VERSION)-zchromium "$(dir $(ZCHROMIUM))"
+
+# Chrome against zchromium (benchmark/README.md). BENCH_FLAGS goes to the run and quality steps.
+BENCH = $(GOCMD) run ./benchmark/bench
+BENCH_FLAGS ?=
+BENCH_OUT ?= benchmark/results/$(shell date -u +%Y%m%d-%H%M%S)
+
+bench-images:
+	$(MAKE) docker-zchromium VERSION=local
+	docker build -t zipreport-bench-tools:local -f benchmark/Dockerfile.tools benchmark
+
+bench-quick: bench-images
+	out=$(BENCH_OUT); \
+	$(BENCH) run -quick -out $$out $(BENCH_FLAGS) && \
+	$(BENCH) quality -quick -out $$out $(BENCH_FLAGS) && \
+	$(BENCH) report -out $$out
+
+bench: bench-images
+	out=$(BENCH_OUT); \
+	$(BENCH) run -out $$out $(BENCH_FLAGS) && \
+	$(BENCH) quality -out $$out $(BENCH_FLAGS) && \
+	$(BENCH) report -out $$out
 
 certificate:
 	mkdir -p cert
