@@ -47,7 +47,8 @@ const DefaultBasePort = 22000
 // maxConsoleMessages caps console/log entries logged per job when console logging is on.
 const maxConsoleMessages = 200
 
-// Chrome disposes a dropped connection's contexts asynchronously; the job's proxy stays in deny-all mode that long so its port cannot reach another job's proxy.
+// Chrome disposes a dropped connection's contexts asynchronously; the job's proxy stays in deny-all mode that long so
+// its port cannot reach another job's proxy.
 const disposeGrace = time.Second
 
 type Engine struct {
@@ -224,8 +225,8 @@ func (e *Engine) RenderJob(job *Job) *JobResult {
 		if !disposed && !browserOK {
 			// The browser was discarded: its connection is already dropped (or its process closed), because
 			// the browser defer below runs before this one, but the context can briefly outlive it.
-			proxy.DenyAll()
-			time.AfterFunc(disposeGrace, func() { _ = proxy.Close() })
+			proxy.RetireInterval = disposeGrace
+			proxy.Retire(func(context.Context) error { return nil })
 			e.logger.Warn("browser discarded; egress proxy denying all, closing after grace period", log.KV{"id": jobId})
 		} else if !disposed {
 			// The context may still exist and points at this port; keep the proxy listening in deny-all
