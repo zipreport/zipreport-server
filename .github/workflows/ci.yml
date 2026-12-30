@@ -11,6 +11,8 @@ on:
       - development
       - main
       - master
+  # Called by release.yml, so nothing is published unless every CI job passed
+  workflow_call:
 
 permissions:
   contents: read

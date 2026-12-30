@@ -9,39 +9,15 @@ permissions:
   contents: read
 
 jobs:
-  validate:
-    name: Validate
-    runs-on: ubuntu-24.04
-    steps:
-      - name: Checkout code
-        uses: actions/checkout@v7
-        with:
-          persist-credentials: false
-
-      - name: Set up Go
-        uses: actions/setup-go@v6
-        with:
-          go-version-file: 'go.mod'
-          cache: true
-
-      - name: go vet
-        run: go vet ./...
-
-      - name: gofmt
-        run: |
-          unformatted=$(gofmt -s -l .)
-          if [ -n "$unformatted" ]; then
-            echo "These files are not formatted (run 'make fmt'):"
-            echo "$unformatted"
-            exit 1
-          fi
-
-      - name: Build
-        run: make build
+  ci:
+    name: CI
+    uses: ./.github/workflows/ci.yml
+    permissions:
+      contents: read
 
   sbom:
     name: SBOMs
-    needs: validate
+    needs: ci
     uses: ./.github/workflows/sbom.yml
     secrets: inherit
     permissions:
