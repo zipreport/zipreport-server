@@ -7,6 +7,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Security
+- Go 1.27.5 and `golang.org/x/net` v0.65.0 fix 7 vulnerabilities reported by govulncheck
+
+### Changed
+- `blueprint` v0.21.0 and `blueprint/provider/httpserver` v0.15.0
+- Building from source needs Go 1.27.5
+- The `pretty` log format escapes control characters, so multi-line messages (e.g. browser console output) print on one line
+
+### Fixed
+- Uploads over 32 MiB no longer leave `multipart-*` files in the temp directory. Files left by earlier versions are not removed automatically, so delete them when upgrading a non-container install. A server killed during a request, or stopped with one still running after the 8 s drain, can still leave one
+
 ## [3.1.0]
 
 ### Added

@@ -220,7 +220,7 @@ A new third-party action must be added SHA-pinned, and a new secret goes on the 
 If tests fail:
 1. Check the test output in the Actions tab
 2. Run tests locally: `make test-integration`
-3. Ensure Go 1.27.3 is installed locally
+3. Ensure Go 1.27.5 is installed locally
 
 ### Docker Build Failures
 

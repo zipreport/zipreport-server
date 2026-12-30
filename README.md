@@ -415,7 +415,7 @@ If upgrading from 2.2.x or earlier, see the [migration guide](./docs/migration-g
 
 ## Build
 
-Building from source requires Go 1.27.3 or newer (see `go.mod`).
+Building from source requires Go 1.27.5 or newer (see `go.mod`).
 
 ### Build Binaries
 

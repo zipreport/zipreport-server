@@ -7,6 +7,7 @@
     "debug": false,
     "serverName": "http",
     "trustedProxies": [],
+    "maxJsonBodySize": 0,
     "tlsCert": "",
     "tlsKey": "",
     "tlsKeyPassword": "",

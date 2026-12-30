@@ -126,7 +126,7 @@ is the same pinned Chrome for Testing build (`browser.Version`) on both architec
 
 ## Module & Dependencies
 
-Module: `zipreport-server` (Go 1.27.3)
+Module: `zipreport-server` (Go 1.27.5)
 
 Key dependencies: `gin-gonic/gin` (HTTP), `go-rod/rod` (Chrome automation), `oddbit-project/blueprint` (DI container +
 HTTP server provider), `prometheus/client_golang` (metrics), `stretchr/testify` (testing).
