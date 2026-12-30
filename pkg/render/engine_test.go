@@ -157,7 +157,7 @@ func TestEngine_DiscardedBrowserProxyOutlivesConnection(t *testing.T) {
 
 	tunnel, err := net.DialTimeout("tcp", proxyAddr, 2*time.Second)
 	require.NoError(t, err)
-	defer tunnel.Close()
+	defer func() { _ = tunnel.Close() }()
 	require.NoError(t, tunnel.SetDeadline(time.Now().Add(2*time.Second)))
 	host := target.Listener.Addr().String()
 	_, err = io.WriteString(tunnel, "CONNECT "+host+" HTTP/1.1\r\nHost: "+host+"\r\n\r\n")
