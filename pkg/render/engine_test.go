@@ -3,14 +3,18 @@ package render
 
 import (
 	"archive/zip"
+	"bufio"
 	"bytes"
 	"context"
+	"errors"
+	"io"
 	"net"
 	"net/http"
 	"net/http/httptest"
 	"net/url"
 	"strings"
 	"sync"
+	"syscall"
 	"testing"
 	"time"
 
@@ -151,6 +155,18 @@ func TestEngine_DiscardedBrowserProxyOutlivesConnection(t *testing.T) {
 	}
 	require.Equal(t, http.StatusOK, status(), "the policy must allow the target")
 
+	tunnel, err := net.DialTimeout("tcp", proxyAddr, 2*time.Second)
+	require.NoError(t, err)
+	defer tunnel.Close()
+	require.NoError(t, tunnel.SetDeadline(time.Now().Add(2*time.Second)))
+	host := target.Listener.Addr().String()
+	_, err = io.WriteString(tunnel, "CONNECT "+host+" HTTP/1.1\r\nHost: "+host+"\r\n\r\n")
+	require.NoError(t, err)
+	tunnelReader := bufio.NewReader(tunnel)
+	reply, err := http.ReadResponse(tunnelReader, &http.Request{Method: http.MethodConnect})
+	require.NoError(t, err)
+	require.Equal(t, http.StatusOK, reply.StatusCode, "tunnel to the allowed target")
+
 	var dropped *rod.Browser
 	e.conns.Range(func(k, _ any) bool {
 		if b := k.(*rod.Browser); b != observer {
@@ -168,6 +184,10 @@ func TestEngine_DiscardedBrowserProxyOutlivesConnection(t *testing.T) {
 		t.Fatal("job did not finish")
 	}
 
+	require.NoError(t, tunnel.SetReadDeadline(time.Now().Add(500*time.Millisecond)))
+	_, err = tunnelReader.ReadByte()
+	assert.True(t, errors.Is(err, io.EOF) || errors.Is(err, syscall.ECONNRESET),
+		"open tunnel must be cut at once, read returned: %v", err)
 	assert.Equal(t, http.StatusForbidden, status(), "request after the job")
 	assert.Eventually(t, func() bool {
 		c, err := net.DialTimeout("tcp", proxyAddr, time.Second)
