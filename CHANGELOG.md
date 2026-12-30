@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Security
 - Go 1.27.5 and `golang.org/x/net` v0.65.0 fix 7 vulnerabilities reported by govulncheck
+- The bundled browser moves from Chrome for Testing 156.0.8078.47 to 159.0.8154.112, which fixes CVE-2026-125350 (exploited in the wild) and CVE-2026-155242; upgrading is recommended for every deployment that renders third-party content
 
 ### Changed
 - `blueprint` v0.21.0 and `blueprint/provider/httpserver` v0.15.0
