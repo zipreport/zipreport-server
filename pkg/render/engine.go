@@ -6,6 +6,7 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"net"
 	"os"
 	"strconv"
 	"strings"
@@ -18,6 +19,7 @@ import (
 	"zipreport-server/pkg/zpt"
 
 	"github.com/go-rod/rod"
+	"github.com/go-rod/rod/lib/cdp"
 	"github.com/go-rod/rod/lib/launcher"
 	"github.com/go-rod/rod/lib/launcher/flags"
 	"github.com/go-rod/rod/lib/proto"
@@ -60,7 +62,7 @@ type Engine struct {
 	egressPolicy   egress.Policy
 	egressLookup   egress.LookupFunc
 	contextProxy   func(proxyAddr string) string
-	conns          sync.Map // *rod.Browser -> context.CancelFunc; the cancel closes that browser's CDP connection
+	conns          sync.Map // *rod.Browser -> context.CancelFunc; calling it closes that browser's CDP connection
 	dedicated      sync.Map // *rod.Browser -> *launcher.Launcher; the process behind each dedicated-mode browser
 }
 
@@ -212,7 +214,7 @@ func (e *Engine) RenderJob(job *Job) *JobResult {
 	}
 	// nothing to dispose until the job's browser context exists
 	disposed := true
-	var jobBrowser *rod.Browser
+	var jobBrowser, pooled *rod.Browser
 	// Track whether browser is healthy; only return to pool if so
 	browserOK := false
 	defer func() {
@@ -224,7 +226,12 @@ func (e *Engine) RenderJob(job *Job) *JobResult {
 		} else if !disposed {
 			// The context may still exist and points at this port; keep the proxy listening in deny-all
 			// mode rather than freeing the port for another job's proxy, and close it once the context is gone.
-			proxy.Retire(func(ctx context.Context) error { return jobBrowser.Context(ctx).Close() })
+			proxy.Retire(func(ctx context.Context) error {
+				if _, live := e.conns.Load(pooled); !live {
+					return nil // the connection was dropped since, so Chrome disposed the context
+				}
+				return jobBrowser.Context(ctx).Close()
+			})
 			e.logger.Error(nil, "browser context not disposed; egress proxy retired, retrying disposal", log.KV{"id": jobId})
 		} else {
 			_ = proxy.Close()
@@ -266,21 +273,7 @@ func (e *Engine) RenderJob(job *Job) *JobResult {
 			return
 		}
 		e.logger.Warn("discarding broken browser instance", log.KV{"id": jobId})
-		e.metrics.Browsers.Dec()
-		// In shared-launcher mode every pooled browser is a connection to the
-		// same Chrome process; closing it would terminate rendering for all
-		// concurrent jobs. Drop the connection instead. In dedicated mode each
-		// browser is its own process, so close it to release resources.
-		if e.launcherURL == "" {
-			cctx, ccancel := context.WithTimeout(context.Background(), 5*time.Second)
-			_ = browser.Context(cctx).Close()
-			ccancel()
-			if v, ok := e.dedicated.LoadAndDelete(browser); ok {
-				go cleanupLauncher(v.(*launcher.Launcher), 5*time.Second)
-			}
-		}
-		// closing the CDP connection detaches it, so Chrome disposes the DisposeOnDetach contexts
-		e.dropConn(browser)
+		e.discardBrowser(browser)
 		// Return an empty slot so a fresh browser is created on the next Get.
 		e.BrowserPool.Put(nil)
 	}()
@@ -307,7 +300,7 @@ func (e *Engine) RenderJob(job *Job) *JobResult {
 	}
 	jb := *browser
 	jb.BrowserContextID = ctxRes.BrowserContextID
-	jobBrowser = &jb
+	jobBrowser, pooled = &jb, browser
 	disposed = false
 	defer func() {
 		// disposes only this context; never call Close() on the pooled browser here
@@ -571,8 +564,44 @@ func (e *Engine) logConsoleArgs(args []*proto.RuntimeRemoteObject, jobId string)
 	}
 }
 
+// GetBrowser takes a browser from the pool. A pooled connection whose Chrome died while it was idle is
+// replaced in the same pool slot, so the caller still owes exactly one BrowserPool.Put.
 func (e *Engine) GetBrowser() (*rod.Browser, error) {
-	return e.BrowserPool.Get(e.connectBrowser)
+	b, err := e.BrowserPool.Get(e.connectBrowser)
+	if err != nil || !e.connDead(b) {
+		return b, err
+	}
+	e.logger.Warn("pooled browser connection is dead, replacing it")
+	e.discardBrowser(b)
+	return e.connectBrowser()
+}
+
+// connDead reports whether b's CDP connection is broken. A Chrome that is only slow to answer is not dead:
+// replacing it would add load, and connectBrowser could relaunch a browser other jobs still use.
+func (e *Engine) connDead(b *rod.Browser) bool {
+	ctx, cancel := context.WithTimeout(e.ctx, 2*time.Second)
+	defer cancel()
+	_, err := proto.BrowserGetVersion{}.Call(b.Context(ctx))
+	return err != nil && ctx.Err() == nil
+}
+
+// discardBrowser releases a browser that must not return to the pool. It does not touch the pool slot.
+func (e *Engine) discardBrowser(b *rod.Browser) {
+	e.metrics.Browsers.Dec()
+	// In shared-launcher mode every pooled browser is a connection to the
+	// same Chrome process; closing it would terminate rendering for all
+	// concurrent jobs. Drop the connection instead. In dedicated mode each
+	// browser is its own process, so close it to release resources.
+	if e.launcherURL == "" {
+		cctx, ccancel := context.WithTimeout(context.Background(), 5*time.Second)
+		_ = b.Context(cctx).Close()
+		ccancel()
+		if v, ok := e.dedicated.LoadAndDelete(b); ok {
+			go cleanupLauncher(v.(*launcher.Launcher), 5*time.Second)
+		}
+	}
+	// closing the CDP connection detaches it, so Chrome disposes the DisposeOnDetach contexts
+	e.dropConn(b)
 }
 
 // connectBrowser establishes a browser connection. In shared-launcher mode it
@@ -633,22 +662,46 @@ var errProcessProxy = errors.New("browser runs with a process-wide proxy setting
 func (e *Engine) connectChecked(url string) (*rod.Browser, error) {
 	// the child context is already cancelled together with e.ctx
 	ctx, cancel := context.WithCancel(e.ctx)
-	b := rod.New().ControlURL(url).Context(ctx)
-	if err := b.Connect(); err != nil {
+	d := &connDialer{}
+	// rod uses the context only to dial, so cancelling it never closes the socket: keep the socket and close it here
+	drop := context.CancelFunc(func() {
 		cancel()
+		if d.conn != nil {
+			_ = d.conn.Close()
+		}
+	})
+	ws := &cdp.WebSocket{Dialer: d}
+	if err := ws.Connect(ctx, url, nil); err != nil {
+		drop()
+		return nil, err
+	}
+	b := rod.New().ControlURL("").Client(cdp.New().Start(ws)).Context(ctx)
+	if err := b.Connect(); err != nil {
+		drop()
 		return nil, err
 	}
 	cl, err := proto.BrowserGetBrowserCommandLine{}.Call(b)
 	if err != nil {
-		cancel()
+		drop()
 		return nil, fmt.Errorf("reading browser command line: %w", err)
 	}
 	if _, bad := ProcessProxyArg(cl.Arguments); bad {
-		cancel()
+		drop()
 		return nil, errProcessProxy
 	}
-	e.conns.Store(b, cancel)
+	e.conns.Store(b, drop)
 	return b, nil
+}
+
+// connDialer keeps the socket it dials, so the engine can close a CDP connection.
+type connDialer struct{ conn net.Conn }
+
+func (d *connDialer) DialContext(ctx context.Context, network, address string) (net.Conn, error) {
+	c, err := (&net.Dialer{}).DialContext(ctx, network, address)
+	if err == nil {
+		d.conn = c
+	}
+	return c, err
 }
 
 // dropConn closes the browser's CDP connection; safe to call more than once.

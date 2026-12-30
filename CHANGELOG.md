@@ -18,6 +18,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 - Uploads over 32 MiB no longer leave `multipart-*` files in the temp directory. Files left by earlier versions are not removed automatically, so delete them when upgrading a non-container install. A server killed during a request, or stopped with one still running after the 8 s drain, can still leave one
+- After Chrome dies, idle pooled connections are replaced instead of each failing one request
+- A discarded browser connection is now really closed, so Chrome disposes what was left on it
 
 ## [3.1.0]
 
