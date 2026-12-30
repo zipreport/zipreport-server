@@ -4,23 +4,24 @@ This directory contains GitHub Actions workflows for CI/CD automation.
 
 ## Releasing
 
-Push a `v*` tag (the supported path). `release.yml` validates the commit, generates, scans (Grype, fails on high) and
-signs the source SBOMs, then builds, scans (Trivy, fails on fixed CRITICAL OS vulnerabilities) and publishes the image,
-then creates the release and attaches all SBOMs. Nothing is pushed or released if any of these fails.
+Push a `v*` tag (the supported path). `release.yml` first runs all of `ci.yml`, then generates, scans (Grype, fails on
+high) and signs the source SBOMs, then builds and scans the image (Trivy, fails on fixed CRITICAL OS vulnerabilities),
+renders a PDF with it and publishes it, then creates the release and attaches all SBOMs. Nothing is pushed or released if
+any of these fails.
 
 ### Creating the release in the GitHub UI
 
-With a **new** tag, the UI creates the tag and publishes the release at once, so the release is public before the
-scans run; if they fail, delete the release. With an **existing** tag no workflow runs (use "Re-run failed jobs" on the
-failed `Release` run instead, or push a new tag). Untick "Generate release notes" in the UI (or leave the notes to the
-workflow): the workflow appends generated notes to an existing release, which duplicates them if the UI already
-generated some.
+With a **new** tag, the UI creates the tag and publishes the release at once, so the release is public before CI, the
+scans and the render check run, and has no image for about 25 minutes; if any of them fails, delete the release. With an
+**existing** tag no workflow runs (use "Re-run failed jobs" on the failed `Release` run instead, or push a new tag).
+Untick "Generate release notes" in the UI (or leave the notes to the workflow): the workflow appends generated notes to an existing release, which duplicates them if the UI
+already generated some.
 
 ## Workflows
 
 ### ci.yml - Continuous Integration
 
-Runs on every push and pull request to `development`, `main`, and `master` branches. Token permissions: `contents: read`.
+Runs on every push and pull request to `development`, `main`, and `master` branches. `release.yml` also calls it. Token permissions: `contents: read`.
 
 **Jobs:**
 
@@ -45,7 +46,7 @@ Runs on `v*` tag pushes (and is the single path that publishes a release; see "R
 
 **Jobs, in order:**
 
-1. **validate** - `go vet`, `gofmt`, `make build`
+1. **ci** - Calls `ci.yml`: every CI job must pass (permissions: `contents: read`)
 2. **sbom** - Calls `sbom.yml` with `secrets: inherit` (permissions: `contents: read`, `id-token: write`)
 3. **docker** - Calls `docker.yml` (permissions: `contents: read`, `packages: write`, `security-events: write`)
 4. **release** - Creates the GitHub release with generated notes (permissions: `contents: write`)
@@ -66,10 +67,11 @@ Builds, scans and publishes Docker images to GitHub Container Registry (ghcr.io)
 2. Scans it with Trivy; the build fails on fixed CRITICAL OS vulnerabilities (unfixed ones are ignored,
    `limit-severities-for-sarif: true` keeps the threshold at CRITICAL)
 3. Uploads the Trivy SARIF results to the GitHub Security tab (does not block publication if the upload itself fails)
-4. Builds and pushes the multi-platform image (`linux/amd64`, `linux/arm64`) with SBOM and provenance attestations.
-   This step runs only if the scan passed. The arm64 image comes from the same Dockerfile and package set, so
-   scanning amd64 gates both.
-5. Generates image-based SBOMs (CycloneDX and SPDX, `bom-cyclonedx.json` and `bom-spdx.json`) from the pushed image
+4. Render check: starts the scanned image and renders a PDF with it
+5. Builds and pushes the multi-platform image (`linux/amd64`, `linux/arm64`) with SBOM and provenance attestations.
+   This step runs only if the scan and the render check passed. arm64 uses the same Dockerfile, but its packages are
+   installed in the push build and are not scanned.
+6. Generates image-based SBOMs (CycloneDX and SPDX, `bom-cyclonedx.json` and `bom-spdx.json`) from the pushed image
    and uploads them as the `sbom-docker-<commit-sha>` artifact (retained for 90 days)
 
 **Image Tags:**
@@ -204,7 +206,8 @@ Besides the default `GITHUB_TOKEN`, only `sbom.yml` uses secrets, both optional:
 
 ## Cache Strategy
 
-- **ci.yml** and **docker.yml**: Docker build layers use the GitHub Actions cache backend; Go modules are cached by `actions/setup-go`
+- **ci.yml**: Docker layers use the GitHub Actions cache; Go modules are cached by `actions/setup-go`
+- **docker.yml**: no GitHub cache, so each release installs current `apk` packages
 
 ## Action Versions
 
@@ -242,6 +245,13 @@ If the Grype scan of the source SBOMs fails the release (nothing is pushed or re
 1. Check the job log for the specific vulnerabilities
 2. Update the affected dependency and commit the fix
 3. Delete the tag and push it again at the fixed commit ("Re-run failed jobs" only helps when the failure was transient, e.g. a vulnerability-database download error)
+
+### CI Failures During a Release
+
+If a `ci.yml` job fails the release (nothing is pushed or released):
+1. Check the job log for the failed test or check
+2. For a flaky test, use "Re-run failed jobs"
+3. For a new `govulncheck` advisory, fix it and push a new tag
 
 ### Permission Issues
 
