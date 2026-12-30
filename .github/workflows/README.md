@@ -102,6 +102,19 @@ If the `DTRACK_API_KEY` and `DTRACK_HOST` secrets are both set, the CycloneDX SB
 A job-level `HAS_DTRACK` flag (`true`/`false`, computed from the secrets, never their values) gates that step, and the
 two secrets are exposed only to that step's environment. `DTRACK_HOST` must start with `https://`.
 
+### released-image.yml - Released Image Check
+
+Runs weekly and on manual dispatch. It checks the published `latest` image and the commit it was built from, not the
+branch. Permissions: `contents: read`, `issues: write`, set on the job.
+
+**Checks:** the pinned Chrome is less than two major versions behind Stable, `govulncheck` finds nothing in the Go code,
+and Trivy finds no fixed HIGH or CRITICAL OS vulnerability in the image. A failed check, or one that cannot run, opens
+one issue; later failures comment on it, and it is closed automatically once all checks pass. Only the amd64 image is
+scanned.
+
+GitHub disables this schedule after 60 days without repository activity, and nothing reports that: check in the Actions
+tab that the last run is under 8 days old.
+
 ## Running Workflows Locally
 
 ### Test Workflow
@@ -143,9 +156,12 @@ The Docker workflow scans the image with [Trivy](https://trivy.dev/) before it i
 - Fails the build, and publishes nothing, if fixed CRITICAL vulnerabilities are found
 - Results are uploaded to the GitHub Security tab (Code scanning alerts)
 
+The published image is also scanned weekly: see [released-image.yml](#released-imageyml---released-image-check).
+
 ### Dependency Scanning
 
 The CI workflow runs `govulncheck` to detect known vulnerabilities in Go dependencies at the source level.
+It is also run weekly on the released commit: see [released-image.yml](#released-imageyml---released-image-check).
 
 ## Software Bill of Materials (SBOM)
 

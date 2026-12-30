@@ -441,6 +441,9 @@ including the one in the Docker build), update the expected URLs and `chrome-<Ve
 (`~/.cache/rod/browser/chrome-<Version>`), so a bump never reuses a stale binary. The server always uses this pinned
 build; the `bin=` option of rod's `rod` environment variable is ignored.
 
+A weekly check opens an issue when the released Chrome is two major versions behind Stable; a fix reaches users only
+with a new release.
+
 ### Generate Self-Signed Certificates
 
 ```shell
