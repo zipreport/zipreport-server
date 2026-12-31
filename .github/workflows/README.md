@@ -5,9 +5,12 @@ This directory contains GitHub Actions workflows for CI/CD automation.
 ## Releasing
 
 Push a `v*` tag (the supported path). `release.yml` first runs all of `ci.yml`, then generates, scans (Grype, fails on
-high) and signs the source SBOMs, then builds and scans the image (Trivy, fails on fixed CRITICAL OS vulnerabilities),
-renders a PDF with it and publishes it, then creates the release and attaches all SBOMs. Nothing is pushed or released if
-any of these fails.
+high) and signs the source SBOMs, then builds and scans the image (Trivy, fails on fixed HIGH or CRITICAL OS
+vulnerabilities), renders a PDF with it and publishes it, then creates the release and attaches all SBOMs. Nothing is
+pushed or released if any of these fails.
+
+Before tagging, bump the `wolfi-base` digest in `Dockerfile` and `Dockerfile.test` to the current one: fixes for
+packages in the base image arrive only that way, and the release scan fails on fixed HIGH and CRITICAL ones.
 
 ### Creating the release in the GitHub UI
 
@@ -34,7 +37,10 @@ Runs on every push and pull request to `development`, `main`, and `master` branc
    - asserts the image architecture
    - generates a random API key for the run (`openssl rand -hex 32`, masked in the logs) and passes it as `ZIPREPORT_API_KEY`
    - sends a test render request and validates the PDF response
-7. **CI Success** - Aggregates the jobs above; this is the check to require in branch protection
+7. **test-dedicated** - Runs a subset of the render tests with one sandboxed Chrome per pool slot, the mode
+   used outside containers
+8. **test-upstream** - Runs the upstream proxy tests against a real Squid (`make test-upstream`)
+9. **CI Success** - Aggregates the jobs above; this is the check to require in branch protection
 
 ### pr.yml - Pull Request
 
@@ -64,8 +70,8 @@ Builds, scans and publishes Docker images to GitHub Container Registry (ghcr.io)
 **Steps of the `docker_publish` job (in order):**
 
 1. Builds the `linux/amd64` image locally (not pushed), tagged `zipreport-server:scan`
-2. Scans it with Trivy; the build fails on fixed CRITICAL OS vulnerabilities (unfixed ones are ignored,
-   `limit-severities-for-sarif: true` keeps the threshold at CRITICAL)
+2. Scans it with Trivy; the build fails on fixed HIGH or CRITICAL OS vulnerabilities (unfixed ones are ignored,
+   `limit-severities-for-sarif: true` keeps the threshold at HIGH)
 3. Uploads the Trivy SARIF results to the GitHub Security tab (does not block publication if the upload itself fails)
 4. Render check: starts the scanned image and renders a PDF with it
 5. Builds and pushes the multi-platform image (`linux/amd64`, `linux/arm64`) with SBOM and provenance attestations.
@@ -152,8 +158,8 @@ docker run -p 6543:6543 -v $(pwd)/config:/app/config zipreport-server:local
 ### Vulnerability Scanning
 
 The Docker workflow scans the image with [Trivy](https://trivy.dev/) before it is pushed:
-- Scans OS packages
-- Fails the build, and publishes nothing, if fixed CRITICAL vulnerabilities are found
+- Scans OS packages, and looks for secrets in the image (HIGH or CRITICAL ones also fail the build)
+- Fails the build, and publishes nothing, if fixed HIGH or CRITICAL vulnerabilities are found
 - Results are uploaded to the GitHub Security tab (Code scanning alerts)
 
 The published image is also scanned weekly: see [released-image.yml](#released-imageyml---released-image-check).
@@ -223,7 +229,8 @@ Besides the default `GITHUB_TOKEN`, only `sbom.yml` uses secrets, both optional:
 ## Cache Strategy
 
 - **ci.yml**: Docker layers use the GitHub Actions cache; Go modules are cached by `actions/setup-go`
-- **docker.yml**: no GitHub cache, so each release installs current `apk` packages
+- **docker.yml**: no GitHub cache, so each release installs current versions of the added `apk` packages that are
+  not already in the base image. The base's own packages change only with its digest
 
 ## Action Versions
 
@@ -252,8 +259,10 @@ If Docker builds fail:
 
 If the Trivy scan fails the build (nothing is pushed or released):
 1. Check the job log for the specific CVEs
-2. Update the base image or affected packages
-3. Delete the tag and push it again at the fixed commit ("Re-run failed jobs" only helps when the failure was transient)
+2. Bump the `wolfi-base` digest in `Dockerfile` and `Dockerfile.test`; added packages that are not already in the base
+   need only a new build, so "Re-run failed jobs" is enough
+3. Delete the tag and push it again at the fixed commit ("Re-run failed jobs" only helps when the failure was transient
+   or the fix needs no commit)
 
 ### Grype Scan Failures
 

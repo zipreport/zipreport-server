@@ -127,7 +127,7 @@ ephemeral HTTP servers on localhost as part of the rendering process.
   `resolve: "upstream"`, a name that does not resolve locally is handed to the upstream instead.
 - Residual risks of the egress proxy:
   - **WebRTC: pages can send STUN binding requests over UDP to arbitrary host:port, including internal addresses,
-    outside the egress proxy (Chrome 156 ignores --force-webrtc-ip-handling-policy here). Only a network-level egress
+    outside the egress proxy (Chrome 159 ignores --force-webrtc-ip-handling-policy here). Only a network-level egress
     policy (Docker network rules, Kubernetes NetworkPolicy, host firewall) closes this.**
   - DNS prefetch and preconnect resolve names through the server's resolver (the query leaks, nothing is fetched),
     and the proxy's own lookups are a DNS channel for data leaving the server.
