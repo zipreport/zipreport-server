@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: MIT
+
 package test
 
 import (
@@ -9,6 +11,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/prometheus/client_golang/prometheus/testutil"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
@@ -77,6 +80,7 @@ func TestRenderJob_BrowserCrashLeavesNoProxy(t *testing.T) {
 	defer engine.Shutdown()
 
 	baseline := ownListeners(t)
+	browsers := testutil.ToFloat64(sharedMetrics.Browsers)
 
 	job := newInlineJob(t, `<html><body>never signals</body></html>`)
 	job.UseJSEvent = true
@@ -119,4 +123,6 @@ func TestRenderJob_BrowserCrashLeavesNoProxy(t *testing.T) {
 
 	res := engine.RenderJob(newInlineJob(t, `<html><body>ready</body></html>`))
 	assert.True(t, res.Success, "engine must recover: %v", res.Error)
+	// the recovery render above connected one browser
+	assert.Equal(t, browsers+1, testutil.ToFloat64(sharedMetrics.Browsers), "discarded browser still counted")
 }

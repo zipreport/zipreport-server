@@ -40,6 +40,7 @@ Configuration for the HTTP API server that handles rendering requests.
 | `authTokenSecret`                | string  | `""` | Required, at least 32 characters, no leading/trailing whitespace. The server refuses to start if it is empty, too short, or a placeholder from these docs. `ZIPREPORT_API_KEY` overrides it. Generate with `openssl rand -hex 32`. |
 | `defaultSecurityHeaders`         | boolean | `true`                    | Enable default security headers in HTTP responses.                                             |
 | `trustedProxies`                 | array   | `[]`                      | Trusted proxy IP addresses or CIDR ranges. With the default `[]` no proxy is trusted: `X-Forwarded-For` and `X-Real-IP` are ignored and the logged `client_ip` is the socket peer. Set it when running behind a reverse proxy whose client IPs you want logged. |
+| `maxJsonBodySize`                | integer | `0`                       | Size limit in bytes for JSON request bodies (0 = 10 MiB, negative = no limit). It currently has no effect: the only endpoint, `/v2/render`, takes multipart uploads of up to 128 MiB. |
 | `tlsEnable`                      | boolean | `false`                   | Enable TLS/HTTPS for the API server.                                                           |
 | `tlsCert`                        | string  | `""`                      | Path to TLS certificate file (PEM format).                                                     |
 | `tlsKey`                         | string  | `""`                      | Path to TLS private key file (PEM format).                                                     |
@@ -237,7 +238,7 @@ Configuration for application logging.
 | Field              | Type    | Default                                 | Description                                                         |
 |--------------------|---------|-----------------------------------------|---------------------------------------------------------------------|
 | `level`            | string  | `"info"`                                | Logging level. Options: "debug", "info", "warn", "error", "fatal".  |
-| `format`           | string  | `"pretty"`                              | Console output format. Options: "pretty" (human-readable), "json".  |
+| `format`           | string  | `"pretty"`                              | Console output format. Options: "pretty" (human-readable; control characters in messages are escaped), "json". |
 | `includeTimestamp` | boolean | `true`                                  | Include timestamp in log entries.                                   |
 | `includeCaller`    | boolean | `false`                                 | Include caller information (file and line number) in log entries.   |
 | `includeHostname`  | boolean | `true`                                  | Include hostname in log entries.                                    |

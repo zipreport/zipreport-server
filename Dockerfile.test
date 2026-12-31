@@ -1,5 +1,7 @@
+# SPDX-License-Identifier: MIT
+
 # Base image is pinned by digest; Dependabot (docker ecosystem) bumps the digest.
-FROM cgr.dev/chainguard/wolfi-base:latest@sha256:360896efb0753a5701c48f860e17130c205eae5a264797aa3e7ea126ee2923a7
+FROM cgr.dev/chainguard/wolfi-base:latest@sha256:dc17cfca41dcfd5aad6efab3e3c74708112ceef2f53f08fb09c9e5db8cb55127
 
 # Go toolchain + git for module fetches, plus Chromium runtime libraries.
 # Package set mirrors the runtime Dockerfile.

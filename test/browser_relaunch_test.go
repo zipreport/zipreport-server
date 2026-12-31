@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: MIT
+
 package test
 
 import (
@@ -7,6 +9,7 @@ import (
 	"time"
 
 	"github.com/go-rod/rod/lib/proto"
+	"github.com/prometheus/client_golang/prometheus/testutil"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 )
@@ -81,4 +84,34 @@ func TestRenderJob_RelaunchedSharedBrowserKeepsSiteIsolation(t *testing.T) {
 			assert.NotContains(t, a, "site-per-process")
 		}
 	}
+}
+
+// TestRenderJob_BrowserCrashCostsNoLaterJob tests that every idle pooled connection is replaced after Chrome dies,
+// so no later job fails
+func TestRenderJob_BrowserCrashCostsNoLaterJob(t *testing.T) {
+	if testing.Short() {
+		t.Skip("needs Chrome")
+	}
+
+	const pool = 3
+	_, engine, _, cancel := setupConcurrentServer(t, pool)
+	defer cancel()
+	defer engine.Shutdown()
+
+	browsers := testutil.ToFloat64(sharedMetrics.Browsers)
+	// the pool is a FIFO: each job warms the next slot
+	for i := 0; i < pool; i++ {
+		res := engine.RenderJob(newInlineJob(t, `<html><body>warm</body></html>`))
+		require.True(t, res.Success, "warm-up render %d: %v", i, res.Error)
+	}
+	require.Equal(t, browsers+pool, testutil.ToFloat64(sharedMetrics.Browsers), "every slot must hold a connection")
+
+	require.Positive(t, killChrome(t), "no Chrome process found to kill")
+	time.Sleep(500 * time.Millisecond)
+
+	for i := 0; i < pool; i++ {
+		res := engine.RenderJob(newInlineJob(t, `<html><body>after crash</body></html>`))
+		assert.True(t, res.Success, "render %d after the crash: %v", i, res.Error)
+	}
+	assert.Equal(t, browsers+pool, testutil.ToFloat64(sharedMetrics.Browsers), "browser gauge drifted")
 }

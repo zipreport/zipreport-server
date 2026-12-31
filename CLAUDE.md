@@ -21,6 +21,7 @@ make lint               # Run golangci-lint and govulncheck (requires golangci-l
 make docker             # Build Docker image
 make docker-zchromium   # Image with zchromium instead of Chrome (ZCHROMIUM=<archive>)
 make bench              # Speed and output of Chrome against zchromium (ZCHROMIUM=<archive>; benchmark/README.md)
+make sbom               # Update SBOM.md (shipped components with version and license)
 make certificate        # Generate self-signed TLS certificates
 ```
 
@@ -50,7 +51,7 @@ Tests use `-p 1` (sequential execution) to avoid port conflicts between test ins
     - Acquires a browser from `rod.Pool` (headless Chromium instances)
     - Acquires a `zpt.ServerPool` slot → starts ephemeral HTTP server serving ZIP contents on `localhost:PORT`
     - Creates an isolated browser context for the job whose only proxy is a per-job egress proxy (`pkg/egress`); the
-      context is disposed afterwards (the proxy is closed once the context is disposed or the browser is discarded; if disposal keeps failing on a live browser it stays open in deny-all mode, bounded to that job)
+      context is disposed afterwards (the proxy is closed once the context is disposed; after a browser discard it denies everything at once and closes about a second later; if disposal keeps failing on a live browser it stays open in deny-all mode, bounded to that job)
     - Navigates browser to `http://localhost:PORT/<script>` (default: `report.html`)
     - Either waits for `console.log("zpt-view-ready")` (JS event mode) or waits for page load + settling time
     - Calls `page.PDF()` and returns bytes
@@ -105,6 +106,7 @@ proxy password out of the file). `ZIPREPORT_BROWSER` overrides `zipReport.browse
 - `internal/apiserver/render_job_test.go` — In-package: `buildRenderJob` parameter clamps and bool parsing
 - `internal/application_test.go` — In-package: upstream log fields and startup helpers
 - `pkg/egress/upstream_test.go` — In-package: `plan` routing table, upstream helpers, auth latch, `Start` checks
+- `pkg/render/engine_test.go` — In-package: a dropped connection closes its socket; a discarded browser's job proxy keeps denying for a grace period; a hung Chrome frees its slot and does not block `Shutdown`
 - `test/fixtures/` — `.zpt` files and their HTML sources
 
 Tests share a single `monitor.Metrics` instance (avoids Prometheus re-registration panics) and use an incrementing port
@@ -119,8 +121,9 @@ Mozilla NSS — Wolfi's `nss` package is glibc Name Service Switch, not NSS). Ch
 containers (`needsNoSandbox` in `pkg/render/engine.go`: `/.dockerenv`, `/.containerenv`, `KUBERNETES_SERVICE_HOST`, or
 `CI`/`GITHUB_ACTIONS`=`true`). The `browser-update` tool downloads the pinned Chrome for Testing
 build at build time and verifies it against a SHA-256 pinned in `pkg/browser` (update with `Version`). Base images are
-pinned by digest (Dependabot bumps them); `apk` packages deliberately still float so each release build picks up
-current security fixes.
+pinned by digest, and the pin also locks the versions of the packages already in the base (`apk upgrade` does not move
+them), so bump the `wolfi-base` digest before each release (Dependabot proposes it against `master`). Added packages
+that are not already in the base float, so each release build picks up their current security fixes.
 
 **Multi-platform support**: Docker images are built for `linux/amd64` and `linux/arm64`. The builder stage uses
 `--platform=$BUILDPLATFORM` with cross-compilation (`CGO_ENABLED=0 GOOS/GOARCH`) to avoid slow QEMU emulation. Chrome
@@ -128,7 +131,7 @@ is the same pinned Chrome for Testing build (`browser.Version`) on both architec
 
 ## Module & Dependencies
 
-Module: `zipreport-server` (Go 1.27.3)
+Module: `zipreport-server` (Go 1.27.5)
 
 Key dependencies: `gin-gonic/gin` (HTTP), `go-rod/rod` (Chrome automation), `oddbit-project/blueprint` (DI container +
 HTTP server provider), `prometheus/client_golang` (metrics), `stretchr/testify` (testing).

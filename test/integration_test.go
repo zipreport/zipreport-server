@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: MIT
+
 package test
 
 import (
@@ -383,4 +385,52 @@ func TestRenderEndpoint_DifferentPageSizes(t *testing.T) {
 		})
 	}
 	_ = ctx
+}
+
+// TestRenderEndpoint_LargeUploadLeavesNoTempFiles tests that an upload too big for memory (32 MiB) is removed from the
+// temp directory when the request ends
+func TestRenderEndpoint_LargeUploadLeavesNoTempFiles(t *testing.T) {
+	tmp := t.TempDir()
+	t.Setenv("TMPDIR", tmp)
+	srv := httptest.NewServer(setupAPIServer(t).Router)
+	defer srv.Close()
+
+	body := &bytes.Buffer{}
+	mw := multipart.NewWriter(body)
+	part, err := mw.CreateFormFile("report", "big.zpt")
+	require.NoError(t, err)
+	_, err = part.Write(make([]byte, 40<<20))
+	require.NoError(t, err)
+	require.NoError(t, mw.Close())
+
+	// the body is not a zip, so the request ends with 400 after the form was parsed: no browser needed
+	pr, pw := io.Pipe()
+	spooled := make(chan int, 1)
+	go func() {
+		_, _ = pw.Write(body.Bytes()[:body.Len()-16])
+		// the server cannot finish without the last bytes, so the file must show up while it waits for them
+		n := 0
+		for i := 0; i < 100 && n == 0; i++ {
+			time.Sleep(20 * time.Millisecond)
+			files, _ := filepath.Glob(filepath.Join(tmp, "multipart-*"))
+			n = len(files)
+		}
+		spooled <- n
+		_, _ = pw.Write(body.Bytes()[body.Len()-16:])
+		_ = pw.Close()
+	}()
+	req, err := http.NewRequest(http.MethodPost, srv.URL+"/v2/render", pr)
+	require.NoError(t, err)
+	req.Header.Set("Content-Type", mw.FormDataContentType())
+	req.Header.Set("X-Auth-Key", testAuthToken)
+	resp, err := http.DefaultClient.Do(req)
+	require.NoError(t, err)
+	_ = resp.Body.Close()
+	require.Equal(t, http.StatusBadRequest, resp.StatusCode)
+	require.Equal(t, 1, <-spooled, "the upload must have been written to disk, or this test proves nothing")
+
+	assert.Eventually(t, func() bool {
+		files, _ := filepath.Glob(filepath.Join(tmp, "multipart-*"))
+		return len(files) == 0
+	}, 2*time.Second, 20*time.Millisecond, "temp file left behind")
 }

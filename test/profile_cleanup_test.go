@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: MIT
+
 package test
 
 import (
@@ -91,11 +93,19 @@ func TestEngine_DedicatedDiscardRemovesProfile(t *testing.T) {
 	defer cancel()
 
 	require.True(t, engine.RenderJob(newInlineJob(t, `<html><body>warm</body></html>`)).Success)
+	killed := newProfileDirs(t, before)
+	require.Len(t, killed, 1, "the warm-up browser's profile")
 	require.Positive(t, killChrome(t), "no Chrome process found to kill")
 	time.Sleep(500 * time.Millisecond)
 	renderUntilOK(t, func() bool {
 		return engine.RenderJob(newInlineJob(t, `<html><body>after crash</body></html>`)).Success
 	})
+
+	// before Shutdown, which removes every profile that is left
+	require.Eventually(t, func() bool {
+		_, left := profileDirs(t)[killed[0]]
+		return !left
+	}, 10*time.Second, 100*time.Millisecond, "the discarded browser's profile must be removed")
 
 	engine.Shutdown()
 	waitNoNewProfiles(t, before, 10*time.Second)

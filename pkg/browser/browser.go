@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: MIT
+
 // Package browser downloads a pinned Chrome for Testing build for every supported
 // platform, replacing go-rod's built-in (older, revision-pinned) browser downloader.
 package browser
@@ -21,7 +23,7 @@ import (
 // Version is the pinned Chrome for Testing build. To bump it, use the Stable
 // entry of https://googlechromelabs.github.io/chrome-for-testing/last-known-good-versions.json
 // The SHA-256 hashes in checksums MUST be updated together with Version.
-const Version = "156.0.8078.47"
+const Version = "159.0.8154.112"
 
 // maxDownloadBytes caps the Chrome archive (about 200 MB) before it is hashed.
 const maxDownloadBytes = 512 << 20
@@ -40,12 +42,12 @@ var platforms = map[string]string{
 // Chrome for Testing zip for Version. Google publishes no checksums, so these
 // were computed from a download whose MD5 matched the x-goog-hash header.
 var checksums = map[string]string{
-	"darwin_amd64":  "5a38b8e3d621514fff0775dcae678a152ce378890188c88eef79fc97aa59fccd",
-	"darwin_arm64":  "ad7f2b49a4dc679af286b1b1b386670d93ca7868079f69012d21ba0ac8293df3",
-	"linux_amd64":   "e6c94490f0b6b337225aeb2d2a5034858516b7017356980ba94f5176d8774a50",
-	"linux_arm64":   "9e37000e3ee2731e45e475a6a2eac587d3c0ee5f8aef7cab5211ecd52cf3fb7b",
-	"windows_386":   "b953cca3ad09df2cde6260c3ce57265b8a166dcecb01dea3425cd6510d756a3a",
-	"windows_amd64": "a4e0d57245e167e98a9d465af1e3774d2b4ec9f04e483d19bcd97a6f63cf46dd",
+	"darwin_amd64":  "01d22a50096e9d46979845ec0b71ae54c2bc13334a474575ef7c7bd3f6c3a2dd",
+	"darwin_arm64":  "5e17989f49537c43cc79c976d395f59fdae24d3e5c819922fd7ead662d9ad743",
+	"linux_amd64":   "6b10f4a9d82f26bff4c2ad4884f3ff955245de7cd8c9ec0745eee485fdd2f4eb",
+	"linux_arm64":   "e843c235a8544e90d5db31d8113d49b3cffc40e57e3701280791a455c2994b5d",
+	"windows_386":   "4b85a4c0fec21bafff337ccc9dc79d8d1a1daedc6a7c761ffb5d8fe5b5f9d0f1",
+	"windows_amd64": "15213afbf51b58d415731ad42d53fac7e2151b534c4325c2b14c5899e9ca9f31",
 }
 
 // ChecksumFor returns the pinned SHA-256 of the Chrome for Testing zip for a platform.

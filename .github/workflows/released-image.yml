@@ -1,0 +1,110 @@
+# SPDX-License-Identifier: MIT
+
+name: Released image check
+
+# Checks what users run (the published latest image and the commit it was built from), not the branch.
+# Schedules run only on the default branch.
+on:
+  schedule:
+    - cron: '17 6 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: released-image
+
+jobs:
+  check:
+    name: Check the published image
+    if: github.repository == 'zipreport/zipreport-server'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    permissions:
+      contents: read
+      issues: write
+    steps:
+      - name: Checkout this branch (for the script)
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Find what the published image was built from
+        id: release
+        timeout-minutes: 3
+        run: |
+          labels=$(docker buildx imagetools inspect "ghcr.io/$GITHUB_REPOSITORY:latest" --format '{{json .Image}}' | jq -c '."linux/amd64".config.Labels')
+          tag=$(jq -r '."org.opencontainers.image.version" // empty' <<< "$labels")
+          rev=$(jq -r '."org.opencontainers.image.revision" // empty' <<< "$labels")
+          echo "Published image: version '$tag', commit '$rev'"
+          [ -n "$tag" ]
+          [ -n "$rev" ]
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+          echo "rev=$rev" >> "$GITHUB_OUTPUT"
+
+      - name: Checkout that commit
+        uses: actions/checkout@v7
+        with:
+          ref: ${{ steps.release.outputs.rev }}
+          path: released
+          persist-credentials: false
+
+      - name: Set up the release's Go version
+        uses: actions/setup-go@v6
+        with:
+          go-version-file: released/go.mod
+          cache: false
+
+      - name: Chrome is current
+        id: chrome
+        continue-on-error: true
+        timeout-minutes: 5
+        run: |
+          stable=$(curl -fsS --retry 3 --max-time 60 https://googlechromelabs.github.io/chrome-for-testing/last-known-good-versions.json | jq -r .channels.Stable.version)
+          .github/scripts/check-chrome-version.sh released/pkg/browser/browser.go "$stable"
+
+      - name: Go code has no known vulnerabilities
+        id: go
+        continue-on-error: true
+        timeout-minutes: 10
+        working-directory: released
+        run: |
+          go install golang.org/x/vuln/cmd/govulncheck@v1.9.0
+          govulncheck ./...
+
+      - name: Image has no fixed HIGH or CRITICAL OS vulnerabilities
+        id: image
+        continue-on-error: true
+        timeout-minutes: 8
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+        env:
+          TRIVY_IGNORE_UNFIXED: 'true'
+        with:
+          image-ref: ghcr.io/${{ github.repository }}:latest
+          format: table
+          exit-code: '1'
+          severity: HIGH,CRITICAL
+          scanners: vuln
+          vuln-type: os
+
+      - name: Report in one issue
+        if: ${{ !cancelled() }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          TITLE: The released image needs an update
+          TAG: ${{ steps.release.outputs.tag }}
+          CHROME: ${{ steps.chrome.outcome }}
+          GOVULN: ${{ steps.go.outcome }}
+          IMAGE: ${{ steps.image.outcome }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          issue=$(gh issue list --state open --author 'github-actions[bot]' --limit 200 --json number,title --jq 'map(select(.title == env.TITLE))[0].number // empty')
+          if [ -n "$TAG" ] && [ "$CHROME" = success ] && [ "$GOVULN" = success ] && [ "$IMAGE" = success ]; then
+            if [ -n "$issue" ]; then gh issue close "$issue" --comment "All checks pass for $TAG: $RUN_URL"; fi
+            exit 0
+          fi
+          body="Checks on ${TAG:-unknown}: Chrome $CHROME, Go vulnerabilities $GOVULN, OS packages $IMAGE. A failure means out of date, vulnerable, or that the check could not run; skipped means an earlier step failed. See the log: $RUN_URL"
+          if [ -n "$issue" ]; then gh issue comment "$issue" --body "$body"; else gh issue create --title "$TITLE" --body "$body"; fi
+          exit 1

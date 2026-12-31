@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: MIT
+
 package test
 
 import (
@@ -20,7 +22,7 @@ import (
 )
 
 func TestDownloadURLFor(t *testing.T) {
-	const base = "https://storage.googleapis.com/chrome-for-testing-public/156.0.8078.47/"
+	const base = "https://storage.googleapis.com/chrome-for-testing-public/159.0.8154.112/"
 	cases := []struct{ goos, goarch, want string }{
 		{"linux", "amd64", base + "linux64/chrome-linux64.zip"},
 		{"linux", "arm64", base + "linux-arm64/chrome-linux-arm64.zip"},
@@ -38,7 +40,7 @@ func TestDownloadURLFor(t *testing.T) {
 	_, err := browser.DownloadURLFor("linux", "386")
 	assert.Error(t, err)
 
-	assert.Equal(t, "chrome-156.0.8078.47", filepath.Base(browser.BrowserDir()))
+	assert.Equal(t, "chrome-159.0.8154.112", filepath.Base(browser.BrowserDir()))
 }
 
 func TestNewLauncher_SiteIsolationFlags(t *testing.T) {
