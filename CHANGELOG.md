@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 - New `zipReport.browserPath` (or `ZIPREPORT_BROWSER`) runs another Chromium binary, such as zchromium, instead of the pinned Chrome; `make docker-zchromium` builds an image with it
+- Releases also publish an image with zchromium, for `linux/amd64`: `latest-zchromium`, `<version>-zchromium`, `<major>.<minor>-zchromium` and `<major>-zchromium`. The weekly check covers its version
 - New request field `css_page_size`: with `true` the `@page` size and margins of the document win over `page_size` and `margins`. The default is unchanged
 - The browser is started with `--site-per-process`. The pinned Chrome already isolates sites by default; zchromium does not
 - `benchmark/` compares the speed and the output of the server with the pinned Chrome and with zchromium

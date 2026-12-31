@@ -101,6 +101,7 @@ When you change something, also update:
 | An API field or limit | the README's endpoint table, `internal/apiserver/render_job_test.go` |
 | The Chrome version | `Version` and every hash in `checksums` (`pkg/browser/browser.go`), `test/browser_test.go` |
 | A dependency, the Go version or the Chrome version | `SBOM.md`, with `make sbom` |
+| The zchromium version | `make update-zchromium`, `make sbom`, then run `make test-zchromium` |
 | Behaviour users notice | `CHANGELOG.md` under `[Unreleased]`; `docs/migration-guide.md` if they must act |
 
 New source, script, build and workflow files start with an `SPDX-License-Identifier: MIT` comment (after the `#!` line, if
@@ -113,5 +114,6 @@ Commit messages follow `type(scope): summary`, for example `fix(render): replace
 
 A `v*` tag publishes: CI, then the SBOMs, then the Docker image (scanned, and tried with a real render), then the GitHub
 release. Before tagging, set `Version` in `cmd/zipreport-server/main.go`, give the changelog section its version, bump the
-`wolfi-base` digest in both Dockerfiles, and run `make sbom`. Details are in `.github/workflows/README.md`. Agents must not tag, push or
-publish unless the user asks.
+`wolfi-base` digest in both Dockerfiles, and run `make update-zchromium` and `make sbom`. The release also publishes an
+image with zchromium. Details are in `.github/workflows/README.md`. Agents must not tag, push or publish unless the user
+asks.
