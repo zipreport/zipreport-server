@@ -1,7 +1,37 @@
+# Upgrading from 3.0.0 or 3.1.0 to 3.1.1
+
+There are no breaking changes and no configuration change is needed. Upgrading is recommended for every deployment that
+renders third-party content: 3.1.1 updates Chrome, Go and the Docker base image to fix known vulnerabilities, including
+CVE-2026-125350 in Chrome, which is exploited in the wild. When upgrading from 2.4.x, also read the 3.0.0 section below.
+
+**Docker:** pull the new image. If you pin a version, change it to `3.1.1`.
+
+**Installs without Docker:**
+
+- The server uses Chrome for Testing 159.0.8154.112. If it is missing, it is downloaded from
+  `storage.googleapis.com/chrome-for-testing-public` on first start. On a host without that access, run
+  `bin/browser-update` where there is access and copy `chrome-159.0.8154.112` to the server user's `~/.cache/rod/browser/`.
+- The old `~/.cache/rod/browser/chrome-156.0.8078.47` directory is no longer used and can be deleted.
+- Earlier versions left `multipart-*` files in the temp directory (`$TMPDIR`, or `/tmp`) after uploads over 32 MiB. They
+  are not removed automatically: stop the server, then delete the ones it owns.
+- Building from source requires Go 1.27.5.
+
+**Log parsers:** the `pretty` log format now escapes control characters, so a multi-line message, such as browser console
+output, is one line. The `json` format is unchanged.
+
+**New since 3.0.0:** version 3.1.0 added `zipReport.upstreamProxy`, which sends public traffic through your own HTTP(S)
+proxy; see [Upstream proxy](configuration.md#upstream-proxy). A job that runs out of time, or whose client disconnects,
+during navigation, page load or printing now fails with `render job timed out` or `render job cancelled` instead of a raw
+browser error.
+
+See [CHANGELOG.md](../CHANGELOG.md) for the full list.
+
+---
+
 # Upgrading from 2.4.x to 3.0.0
 
-Version 3.0.0 contains breaking changes. Read every item before upgrading; images tagged `latest` pick them up as soon as
-3.0.0 is released. `v2.4.1` remains available for deployments that are not ready to move.
+Version 3.0.0 contains breaking changes. Read every item before upgrading; images tagged `latest` include
+them. `v2.4.1` remains available for deployments that are not ready to move.
 
 ## 1. The API secret is mandatory
 
@@ -19,7 +49,7 @@ The shipped sample configs and the Docker image have an empty secret, so a conta
 
 ```shell
 export ZIPREPORT_API_KEY="$(openssl rand -hex 32)"   # keep it: clients send it as the X-Auth-Key header
-docker run -p 6543:6543 -e ZIPREPORT_API_KEY zipreport-server:3.0.0
+docker run -p 6543:6543 -e ZIPREPORT_API_KEY zipreport-server:3.1.1
 curl -H "X-Auth-Key: $ZIPREPORT_API_KEY" ...
 ```
 
@@ -67,7 +97,8 @@ ephemeral range; lower `baseHttpPort` or reserve the ports with
   write deadline to `timeout_job` + `writeTimeout`.
 - `timeout_job` now includes the time a job waits for a free render slot.
 - A client that disconnects cancels its job; the job stops at its next wait (slot wait, page creation, JS-event or
-  settling wait) and its result reports `ErrJobCancelled`; navigation and PDF steps report the underlying context error.
+  settling wait) and its result reports `ErrJobCancelled`; navigation and PDF steps report the underlying context error (from 3.1.0, `render job
+  timed out` or `render job cancelled`).
 - Known limits: a client that half-closes its socket after sending the request cancels its own job, and disconnect
   detection only starts once the request body has been read to EOF.
 - If your config sets `writeTimeout: 600`, it still works (it only needs to cover the upload, at least `readTimeout`); the default is 720.
@@ -385,7 +416,7 @@ make fmt
 
 ### Configuration File Changes
 
-Configuration changes since 2.4.x are listed in "Upgrading from 2.4.x to 3.0.0" at the top of this guide. In particular a
+Configuration changes since 2.4.x are listed in "Upgrading from 2.4.x to 3.0.0" in this guide. In particular a
 compliant `authTokenSecret` (or `ZIPREPORT_API_KEY`) is now required.
 
 ### Recommended Configuration Review

@@ -7,6 +7,24 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [3.1.1]
+
+### Security
+- Go 1.27.5 and `golang.org/x/net` v0.65.0 fix 7 vulnerabilities reported by govulncheck
+- The bundled browser moves from Chrome for Testing 156.0.8078.47 to 159.0.8154.112, which fixes CVE-2026-125350 (exploited in the wild) and CVE-2026-155242; upgrading is recommended for every deployment that renders third-party content
+- Newer Wolfi base image, with fixes for HIGH vulnerabilities in glibc and OpenSSL. A release is now blocked by any fixed HIGH or CRITICAL OS vulnerability in the image (before: CRITICAL only)
+
+### Changed
+- `blueprint` v0.21.0 and `blueprint/provider/httpserver` v0.15.0
+- Building from source needs Go 1.27.5
+- The `pretty` log format escapes control characters, so multi-line messages (e.g. browser console output) print on one line
+
+### Fixed
+- Uploads over 32 MiB no longer leave `multipart-*` files in the temp directory. Files left by earlier versions are not removed automatically, so delete them when upgrading a non-container install. A server killed during a request, or stopped with one still running after the 8 s drain, can still leave one
+- After Chrome dies, idle pooled connections are replaced instead of each failing one request
+- A discarded browser connection is now really closed, so Chrome disposes what was left on it
+- A Chrome that stops answering without exiting no longer holds render slots: jobs fail in bounded time, and `Shutdown` closes or kills it within seconds
+
 ## [3.1.0]
 
 ### Added
