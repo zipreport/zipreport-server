@@ -1,4 +1,5 @@
 #!/bin/bash
+# SPDX-License-Identifier: MIT
 # Regenerate ZPT test fixtures from source files
 # Usage: cd test && ./generate_fixtures.sh
 

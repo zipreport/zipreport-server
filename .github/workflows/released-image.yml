@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: MIT
+
 name: Released image check
 
 # Checks what users run (the published latest image and the commit it was built from), not the branch.
