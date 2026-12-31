@@ -1,0 +1,111 @@
+{
+  "group": "paged",
+  "css_sizes": true,
+  "note": "Bleed and printer's marks: the sheet is larger than the page.",
+  "fonts": [
+    "LiberationSans-Regular.ttf",
+    "LiberationSans-Bold.ttf"
+  ],
+  "script": "report.html",
+  "fields": {
+    "page_size": "A4",
+    "margins": "standard",
+    "css_page_size": "true"
+  },
+  "text": "expected.txt",
+  "assert": [
+    {
+      "type": "found_size",
+      "feature": "bleed: the sheet grows",
+      "find": "MK-ONE",
+      "mm": [
+        210,
+        297
+      ]
+    },
+    {
+      "type": "all",
+      "feature": "bleed: a background reaches the sheet edge",
+      "all": [
+        {
+          "type": "found_size",
+          "feature": "",
+          "find": "MK-ONE",
+          "mm": [
+            210,
+            297
+          ]
+        },
+        {
+          "type": "found_color",
+          "feature": "",
+          "find": "MK-ONE",
+          "color": "0050c8",
+          "mm": [
+            1,
+            8,
+            5,
+            18
+          ],
+          "share": 0.5
+        }
+      ]
+    },
+    {
+      "type": "all",
+      "feature": "marks: crop",
+      "all": [
+        {
+          "type": "found_size",
+          "feature": "",
+          "find": "MK-ONE",
+          "mm": [
+            210,
+            297
+          ]
+        },
+        {
+          "type": "found_color",
+          "feature": "",
+          "find": "MK-ONE",
+          "color": "000000",
+          "mm": [
+            0,
+            285,
+            12,
+            297
+          ],
+          "share": 0.002
+        }
+      ]
+    },
+    {
+      "type": "all",
+      "feature": "marks: cross",
+      "all": [
+        {
+          "type": "found_size",
+          "feature": "",
+          "find": "MK-ONE",
+          "mm": [
+            210,
+            297
+          ]
+        },
+        {
+          "type": "found_color",
+          "feature": "",
+          "find": "MK-ONE",
+          "color": "000000",
+          "mm": [
+            95,
+            291,
+            115,
+            297
+          ],
+          "share": 0.002
+        }
+      ]
+    }
+  ]
+}

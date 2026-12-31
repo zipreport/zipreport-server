@@ -1,0 +1,26 @@
+{
+  "group": "ordinary",
+  "timed": true,
+  "generate": "table-long",
+  "fonts": [
+    "LiberationSans-Regular.ttf",
+    "LiberationSans-Bold.ttf"
+  ],
+  "script": "report.html",
+  "fields": {
+    "page_size": "A4",
+    "margins": "standard"
+  },
+  "assert": [
+    {
+      "type": "page_count_between",
+      "min": 70,
+      "max": 130
+    },
+    {
+      "type": "header_on_every_page",
+      "from": 1,
+      "regex": "Reference\\s+Item\\s+Count\\s+Value"
+    }
+  ]
+}

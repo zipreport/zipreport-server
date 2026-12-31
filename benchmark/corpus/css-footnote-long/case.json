@@ -1,0 +1,64 @@
+{
+  "group": "paged",
+  "css_sizes": true,
+  "note": "One footnote that is longer than a page.",
+  "fonts": [
+    "LiberationSans-Regular.ttf",
+    "LiberationSans-Bold.ttf"
+  ],
+  "script": "report.html",
+  "fields": {
+    "page_size": "A4",
+    "margins": "standard",
+    "css_page_size": "true"
+  },
+  "text": "expected.txt",
+  "assert": [
+    {
+      "type": "all",
+      "feature": "a long note goes on on the next page",
+      "all": [
+        {
+          "type": "pairs_on_same_page",
+          "feature": "",
+          "regex": "Call(\\d\\d)",
+          "second": "Note(\\d\\d)",
+          "min": 1
+        },
+        {
+          "type": "found_text",
+          "feature": "",
+          "not": true,
+          "find": "LONGSTART",
+          "regex": "LONGEND"
+        },
+        {
+          "type": "found_text",
+          "feature": "",
+          "find": "LONGEND",
+          "regex": "LONGEND"
+        }
+      ]
+    },
+    {
+      "type": "all",
+      "feature": "a long note keeps its font size",
+      "all": [
+        {
+          "type": "pairs_on_same_page",
+          "feature": "",
+          "regex": "Call(\\d\\d)",
+          "second": "Note(\\d\\d)",
+          "min": 1
+        },
+        {
+          "type": "found_height",
+          "feature": "",
+          "find": "LONGSTART",
+          "regex": "LONGSTART",
+          "min": 2
+        }
+      ]
+    }
+  ]
+}

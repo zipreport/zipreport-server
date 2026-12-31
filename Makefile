@@ -11,7 +11,7 @@ GOVULNCHECK_VERSION ?= 1.9.0
 VERSION ?= $(shell git describe --tags --always --dirty 2>/dev/null || echo "dev")
 LDFLAGS = -ldflags="-s -w -X main.Version=$(VERSION)"
 
-.PHONY: all build test test-integration test-short test-upstream test-fixtures clean fmt lint docker certificate sbom
+.PHONY: all build test test-integration test-short test-upstream test-fixtures clean fmt lint docker docker-zchromium bench bench-quick bench-images certificate sbom
 
 all: build
 
@@ -20,13 +20,13 @@ build:
 	$(GOBUILD) -ldflags="-s -w" -o bin/browser-update ./cmd/browser-update/main.go
 
 test:
-	$(GOTEST) -v -p 1 ./test/... ./internal/... ./pkg/...
+	$(GOTEST) -v -p 1 ./test/... ./internal/... ./pkg/... ./benchmark/...
 
 test-integration:
-	$(GOTEST) -v -p 1 -timeout=10m ./test/... ./internal/... ./pkg/...
+	$(GOTEST) -v -p 1 -timeout=10m ./test/... ./internal/... ./pkg/... ./benchmark/...
 
 test-short:
-	$(GOTEST) -v -short -p 1 ./test/... ./internal/... ./pkg/...
+	$(GOTEST) -v -short -p 1 ./test/... ./internal/... ./pkg/... ./benchmark/...
 
 UPSTREAM_COMPOSE = docker compose -f test/upstream/docker-compose.yml
 # CI pre-builds the image with a layer cache and passes UPSTREAM_BUILD=
@@ -71,6 +71,38 @@ lint:
 
 docker:
 	docker build --build-arg VERSION=$(VERSION) -t zipreport-server:$(VERSION) .
+
+# The server with zchromium instead of the pinned Chrome: the published build that Dockerfile.zchromium pins, or a local
+# archive with ZCHROMIUM=path/to/zchromium-VERSION-linux-x64.tar.gz
+ZCHROMIUM ?=
+ZCHROMIUM_BASE ?= zipreport-server:$(VERSION)
+
+docker-zchromium: docker
+	set -e; ctx=$$(mktemp -d); trap 'rm -rf "$$ctx"' EXIT; \
+	if [ -n "$(ZCHROMIUM)" ]; then cp "$(ZCHROMIUM)" "$$ctx/zchromium.tar.gz"; local="--build-context archive=$$ctx"; fi; \
+	docker build -f Dockerfile.zchromium --platform linux/amd64 --build-arg BASE=$(ZCHROMIUM_BASE) $$local \
+	      -t zipreport-server:$(VERSION)-zchromium "$$ctx"
+
+# Chrome against zchromium (benchmark/README.md). BENCH_FLAGS goes to the run and quality steps.
+BENCH = $(GOCMD) run ./benchmark/bench
+BENCH_FLAGS ?=
+BENCH_OUT ?= benchmark/results/$(shell date -u +%Y%m%d-%H%M%S)
+
+bench-images:
+	$(MAKE) docker-zchromium VERSION=local
+	docker build -t zipreport-bench-tools:local -f benchmark/Dockerfile.tools benchmark
+
+bench-quick: bench-images
+	out=$(BENCH_OUT); \
+	$(BENCH) run -quick -out $$out $(BENCH_FLAGS) && \
+	$(BENCH) quality -quick -out $$out $(BENCH_FLAGS) && \
+	$(BENCH) report -out $$out
+
+bench: bench-images
+	out=$(BENCH_OUT); \
+	$(BENCH) run -out $$out $(BENCH_FLAGS) && \
+	$(BENCH) quality -out $$out $(BENCH_FLAGS) && \
+	$(BENCH) report -out $$out
 
 certificate:
 	mkdir -p cert

@@ -50,6 +50,7 @@ func TestNewLauncher_SiteIsolationFlags(t *testing.T) {
 	assert.NotContains(t, v, "site-per-process")
 	assert.Contains(t, v, "TranslateUI")
 	assert.False(t, l.Has("disable-site-isolation-trials"))
+	assert.True(t, l.Has("site-per-process"))
 	assert.Equal(t, "/nonexistent/chrome", l.Get(flags.Bin))
 }
 
@@ -119,8 +120,11 @@ func TestEngine_LaunchesWithoutIsolationDisabledFlags(t *testing.T) {
 	res, err := proto.BrowserGetBrowserCommandLine{}.Call(b)
 	require.NoError(t, err)
 	require.NotEmpty(t, res.Arguments)
+	assert.Contains(t, res.Arguments, "--site-per-process")
 	for _, a := range res.Arguments {
-		assert.NotContains(t, a, "site-per-process")
+		if strings.HasPrefix(a, "--disable-features") {
+			assert.NotContains(t, a, "site-per-process")
+		}
 		assert.NotContains(t, a, "disable-site-isolation-trials")
 	}
 }

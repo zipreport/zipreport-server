@@ -1,0 +1,54 @@
+{
+  "group": "paged",
+  "css_sizes": true,
+  "note": "One custom paper size and four different margins.",
+  "fonts": [
+    "LiberationSans-Regular.ttf",
+    "LiberationSans-Bold.ttf"
+  ],
+  "script": "report.html",
+  "fields": {
+    "page_size": "A4",
+    "margins": "standard",
+    "css_page_size": "true"
+  },
+  "text": "expected.txt",
+  "assert": [
+    {
+      "type": "found_size",
+      "feature": "size: two lengths",
+      "find": "SC-ONE",
+      "mm": [
+        180,
+        250
+      ]
+    },
+    {
+      "type": "all",
+      "feature": "margin: four sides",
+      "all": [
+        {
+          "type": "found_size",
+          "feature": "",
+          "find": "SC-ONE",
+          "mm": [
+            180,
+            250
+          ]
+        },
+        {
+          "type": "found_word",
+          "feature": "",
+          "find": "SC-ONE",
+          "regex": "^SC-ONE$",
+          "mm": [
+            30,
+            20,
+            60,
+            26
+          ]
+        }
+      ]
+    }
+  ]
+}

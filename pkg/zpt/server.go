@@ -43,6 +43,8 @@ type ZptServer struct {
 	HttpDebug       bool // log one line per request (zipReport.enableHttpDebugging)
 	debugLogged     atomic.Int64
 	debugSuppressed atomic.Int64
+
+	indexStatus atomic.Int32 // status of the first response, which is for the job's page
 }
 
 func NewZptServer(reader *ZptReader, port int, logger *log.Logger) *ZptServer {
@@ -154,7 +156,7 @@ func (z *ZptServer) serve(resp http.ResponseWriter, req *http.Request) {
 
 		// Reject parent directory traversal attempts
 		if strings.HasPrefix(name, "..") || strings.Contains(name, "/..") || strings.Contains(name, "\\..") {
-			resp.WriteHeader(http.StatusForbidden)
+			z.writeStatus(resp, http.StatusForbidden)
 			return
 		}
 	}
@@ -163,10 +165,10 @@ func (z *ZptServer) serve(resp http.ResponseWriter, req *http.Request) {
 	if err != nil {
 		z.logger.Warn("error serving file", log.KV{"uri": name})
 		if errors.Is(err, ErrFileTooLarge) {
-			resp.WriteHeader(http.StatusInternalServerError)
+			z.writeStatus(resp, http.StatusInternalServerError)
 			return
 		}
-		resp.WriteHeader(http.StatusNotFound)
+		z.writeStatus(resp, http.StatusNotFound)
 		return
 	}
 	defer func() { _ = rc.Close() }()
@@ -177,10 +179,24 @@ func (z *ZptServer) serve(resp http.ResponseWriter, req *http.Request) {
 	}
 	resp.Header().Set("Content-Type", contentType)
 	resp.Header().Set("Content-Length", strconv.FormatInt(size, 10))
-	resp.WriteHeader(http.StatusOK)
+	z.writeStatus(resp, http.StatusOK)
 	if _, err = io.CopyN(resp, rc, size); err != nil {
 		z.logger.Error(err, "error writing http response", log.KV{"address": z.Server.Addr})
 	}
+}
+
+// writeStatus sends the status and keeps the first one: the browser asks for the job's page before anything else.
+func (z *ZptServer) writeStatus(resp http.ResponseWriter, code int) {
+	z.indexStatus.CompareAndSwap(0, int32(code))
+	resp.WriteHeader(code)
+}
+
+// IndexError returns an error when the job's page itself was not served, for example because the archive lacks it.
+func (z *ZptServer) IndexError() error {
+	if c := z.indexStatus.Load(); c != 0 && c != http.StatusOK {
+		return fmt.Errorf("report page not served: status %d", c)
+	}
+	return nil
 }
 
 // Listen binds 127.0.0.1:PORT and, where IPv6 loopback exists, [::1]:PORT;

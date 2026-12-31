@@ -1,0 +1,250 @@
+{
+  "group": "paged",
+  "css_sizes": true,
+  "note": "Page breaks: forced, avoided, orphans and widows, tables, cloned borders, grid and columns.",
+  "fonts": [
+    "LiberationSans-Regular.ttf",
+    "LiberationSans-Bold.ttf"
+  ],
+  "script": "report.html",
+  "fields": {
+    "page_size": "A5",
+    "margins": "standard",
+    "css_page_size": "true"
+  },
+  "text": "expected.txt",
+  "assert": [
+    {
+      "type": "all",
+      "feature": "break-after: page",
+      "all": [
+        {
+          "type": "found_text",
+          "feature": "",
+          "not": true,
+          "find": "AFTERONE",
+          "regex": "AFTERTWO"
+        },
+        {
+          "type": "found_word",
+          "feature": "",
+          "find": "AFTERTWO",
+          "regex": "AFTERTWO",
+          "mm": [
+            15,
+            14,
+            60,
+            26
+          ]
+        }
+      ]
+    },
+    {
+      "type": "all",
+      "feature": "page-break-before: always",
+      "all": [
+        {
+          "type": "found_text",
+          "feature": "",
+          "not": true,
+          "find": "BR-LEGACY",
+          "regex": "LEGACYTWO"
+        },
+        {
+          "type": "found_word",
+          "feature": "",
+          "find": "LEGACYTWO",
+          "regex": "LEGACYTWO",
+          "mm": [
+            15,
+            14,
+            60,
+            26
+          ]
+        }
+      ]
+    },
+    {
+      "type": "all",
+      "feature": "break-inside: avoid",
+      "all": [
+        {
+          "type": "found_text",
+          "feature": "",
+          "find": "BOXTOP",
+          "regex": "BOXBOTTOM"
+        },
+        {
+          "type": "found_text",
+          "feature": "",
+          "not": true,
+          "find": "BR-INSIDE",
+          "regex": "BOXTOP"
+        }
+      ]
+    },
+    {
+      "type": "all",
+      "feature": "page-break-inside: avoid",
+      "all": [
+        {
+          "type": "found_text",
+          "feature": "",
+          "find": "OLDTOP",
+          "regex": "OLDBOTTOM"
+        },
+        {
+          "type": "found_text",
+          "feature": "",
+          "not": true,
+          "find": "BR-LEGBOX",
+          "regex": "OLDTOP"
+        }
+      ]
+    },
+    {
+      "type": "found_text",
+      "feature": "break-after: avoid",
+      "find": "KEEPHEAD",
+      "regex": "KEEPBODY"
+    },
+    {
+      "type": "found_text",
+      "feature": "break-before: avoid",
+      "find": "NEXT",
+      "regex": "PREV"
+    },
+    {
+      "type": "all",
+      "feature": "orphans",
+      "all": [
+        {
+          "type": "found_text",
+          "feature": "",
+          "find": "OR01",
+          "regex": "OR04"
+        },
+        {
+          "type": "found_text",
+          "feature": "",
+          "find": "OR09",
+          "regex": "OR09"
+        }
+      ]
+    },
+    {
+      "type": "found_text",
+      "feature": "widows",
+      "find": "WI10",
+      "regex": "WI06"
+    },
+    {
+      "type": "all",
+      "feature": "table header repeated",
+      "all": [
+        {
+          "type": "found_text",
+          "feature": "",
+          "not": true,
+          "find": "TH01",
+          "regex": "TH40"
+        },
+        {
+          "type": "found_text",
+          "feature": "",
+          "find": "TH40",
+          "regex": "HEADCELL"
+        }
+      ]
+    },
+    {
+      "type": "all",
+      "feature": "table footer repeated",
+      "all": [
+        {
+          "type": "found_text",
+          "feature": "",
+          "not": true,
+          "find": "TH01",
+          "regex": "TH40"
+        },
+        {
+          "type": "found_text",
+          "feature": "",
+          "find": "TH01",
+          "regex": "FOOTCELL"
+        }
+      ]
+    },
+    {
+      "type": "pairs_on_same_page",
+      "feature": "table rows not split",
+      "regex": "RA(\\d\\d)",
+      "second": "RZ(\\d\\d)",
+      "min": 8
+    },
+    {
+      "type": "pairs_on_same_page",
+      "feature": "grid items not split",
+      "regex": "GA(\\d\\d)",
+      "second": "GZ(\\d\\d)",
+      "min": 10
+    },
+    {
+      "type": "all",
+      "feature": "box-decoration-break: clone",
+      "all": [
+        {
+          "type": "found_text",
+          "feature": "",
+          "not": true,
+          "find": "CL01",
+          "regex": "CL14"
+        },
+        {
+          "type": "found_color",
+          "feature": "",
+          "find": "CL14",
+          "color": "0050c8",
+          "mm": [
+            14,
+            14,
+            134,
+            19
+          ],
+          "share": 0.2
+        }
+      ]
+    },
+    {
+      "type": "all",
+      "feature": "two columns",
+      "all": [
+        {
+          "type": "found_word",
+          "feature": "",
+          "find": "BR-COLS\\b",
+          "regex": "CO01",
+          "mm": [
+            15,
+            30,
+            60,
+            200
+          ]
+        },
+        {
+          "type": "found_word",
+          "feature": "",
+          "find": "BR-COLS\\b",
+          "regex": "CO12",
+          "mm": [
+            78,
+            30,
+            134,
+            200
+          ]
+        }
+      ]
+    }
+  ]
+}

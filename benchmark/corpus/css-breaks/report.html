@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>css-breaks</title>
+<style>
+@font-face { font-family: Body; src: url("fonts/LiberationSans-Regular.ttf"); font-weight: normal; }
+@font-face { font-family: Body; src: url("fonts/LiberationSans-Bold.ttf"); font-weight: bold; }
+html { font-family: Body; font-size: 11pt; -webkit-print-color-adjust: exact; print-color-adjust: exact; } body { margin: 0; } p { margin: 0 0 3mm; }
+h1 { font-size: 16pt; margin: 0 0 4mm; }
+@page { size: A5; margin: 15mm; @bottom-center { content: "p" counter(page); font-family: Body; font-size: 9pt; } }
+section { break-before: page; } section:first-child { break-before: auto; }
+.after { break-after: page; } .legacy { page-break-before: always; } .box { break-inside: avoid; height: 50mm; border: 1px solid #000; } .legacybox { page-break-inside: avoid; }
+h2 { font-size: 12pt; margin: 0; break-after: avoid; } .stay { break-before: avoid; }
+.lines { line-height: 5mm; margin: 0; width: 80mm; } .orphans { orphans: 4; widows: 1; } .widows { widows: 5; orphans: 1; }
+table { width: 100%; border-collapse: collapse; } td, th { border: 1px solid #999; padding: 2mm; } .whole tr { break-inside: avoid; }
+.clone { box-decoration-break: clone; -webkit-box-decoration-break: clone; border: 2mm solid #0050c8; padding: 2mm; }
+.cols { columns: 2; column-gap: 10mm; }
+</style>
+</head>
+<body>
+<section class="s">
+<h1>After</h1>
+<p>BR-AFTER The period closed with steady demand across the regions, and the figures below were checked against the ledger before release. </p>
+<p class="after">AFTERONE</p>
+<p>AFTERTWO</p>
+</section>
+<section class="s">
+<h1>Legacy</h1>
+<p>BR-LEGACY The period closed with steady demand across the regions, and the figures below were checked against the ledger before release. </p>
+<p class="legacy">LEGACYTWO</p>
+</section>
+<section class="s">
+<h1>Inside</h1>
+<p>BR-INSIDE The period closed with steady demand across the regions, and the figures below were checked against the ledger before release. </p>
+<div style="height:112mm"></div>
+<div class="box"><p>BOXTOP</p><div style="height:30mm"></div><p>BOXBOTTOM</p></div>
+</section>
+<section class="s">
+<h1>Old name</h1>
+<p>BR-LEGBOX The period closed with steady demand across the regions, and the figures below were checked against the ledger before release. </p>
+<div style="height:112mm"></div>
+<div class="box legacybox" style="break-inside:auto;page-break-inside:avoid"><p>OLDTOP</p><div style="height:30mm"></div><p>OLDBOTTOM</p></div>
+</section>
+<section class="s">
+<h1>Heading</h1>
+<p>BR-HEAD The period closed with steady demand across the regions, and the figures below were checked against the ledger before release. </p>
+<div style="height:140mm"></div>
+<h2>KEEPHEAD</h2>
+<p class="lines">KEEPBODY The period closed with steady demand across the regions, and the figures below were checked against the ledger before release. The period closed with steady demand across the regions, and the figures below were checked against the ledger before release. The period closed with steady demand across the regions, and the figures below were checked against the ledger before release. </p>
+</section>
+<section class="s">
+<h1>Before</h1>
+<p>BR-BEFORE The period closed with steady demand across the regions, and the figures below were checked against the ledger before release. </p>
+<div style="height:136mm"></div>
+<p style="margin:0">PREV</p><div class="stay box" style="height:20mm">NEXT</div>
+</section>
+<section class="s">
+<h1>Orphans</h1>
+<p>BR-ORPHANS The period closed with steady demand across the regions, and the figures below were checked against the ledger before release. </p>
+<div style="height:138mm"></div>
+<p class="lines orphans">OR01<br>OR02<br>OR03<br>OR04<br>OR05<br>OR06<br>OR07<br>OR08<br>OR09</p>
+</section>
+<section class="s">
+<h1>Widows</h1>
+<p>BR-WIDOWS The period closed with steady demand across the regions, and the figures below were checked against the ledger before release. </p>
+<div style="height:116mm"></div>
+<p class="lines widows">WI01<br>WI02<br>WI03<br>WI04<br>WI05<br>WI06<br>WI07<br>WI08<br>WI09<br>WI10</p>
+</section>
+<section class="s">
+<h1>Table head</h1>
+<p>BR-THEAD The period closed with steady demand across the regions, and the figures below were checked against the ledger before release. </p>
+<table><thead><tr><th>HEADCELL</th><th>B</th></tr></thead><tfoot><tr><td>FOOTCELL</td><td>f</td></tr></tfoot><tbody>
+<tr><td>TH01</td><td>value</td></tr>
+<tr><td>TH02</td><td>value</td></tr>
+<tr><td>TH03</td><td>value</td></tr>
+<tr><td>TH04</td><td>value</td></tr>
+<tr><td>TH05</td><td>value</td></tr>
+<tr><td>TH06</td><td>value</td></tr>
+<tr><td>TH07</td><td>value</td></tr>
+<tr><td>TH08</td><td>value</td></tr>
+<tr><td>TH09</td><td>value</td></tr>
+<tr><td>TH10</td><td>value</td></tr>
+<tr><td>TH11</td><td>value</td></tr>
+<tr><td>TH12</td><td>value</td></tr>
+<tr><td>TH13</td><td>value</td></tr>
+<tr><td>TH14</td><td>value</td></tr>
+<tr><td>TH15</td><td>value</td></tr>
+<tr><td>TH16</td><td>value</td></tr>
+<tr><td>TH17</td><td>value</td></tr>
+<tr><td>TH18</td><td>value</td></tr>
+<tr><td>TH19</td><td>value</td></tr>
+<tr><td>TH20</td><td>value</td></tr>
+<tr><td>TH21</td><td>value</td></tr>
+<tr><td>TH22</td><td>value</td></tr>
+<tr><td>TH23</td><td>value</td></tr>
+<tr><td>TH24</td><td>value</td></tr>
+<tr><td>TH25</td><td>value</td></tr>
+<tr><td>TH26</td><td>value</td></tr>
+<tr><td>TH27</td><td>value</td></tr>
+<tr><td>TH28</td><td>value</td></tr>
+<tr><td>TH29</td><td>value</td></tr>
+<tr><td>TH30</td><td>value</td></tr>
+<tr><td>TH31</td><td>value</td></tr>
+<tr><td>TH32</td><td>value</td></tr>
+<tr><td>TH33</td><td>value</td></tr>
+<tr><td>TH34</td><td>value</td></tr>
+<tr><td>TH35</td><td>value</td></tr>
+<tr><td>TH36</td><td>value</td></tr>
+<tr><td>TH37</td><td>value</td></tr>
+<tr><td>TH38</td><td>value</td></tr>
+<tr><td>TH39</td><td>value</td></tr>
+<tr><td>TH40</td><td>value</td></tr>
+</tbody></table>
+</section>
+<section class="s">
+<h1>Table rows</h1>
+<p>BR-ROWS The period closed with steady demand across the regions, and the figures below were checked against the ledger before release. </p>
+<table class="whole"><tbody>
+<tr><td>RA01<div style="height:24mm">filler</div>RZ01</td></tr>
+<tr><td>RA02<div style="height:24mm">filler</div>RZ02</td></tr>
+<tr><td>RA03<div style="height:24mm">filler</div>RZ03</td></tr>
+<tr><td>RA04<div style="height:24mm">filler</div>RZ04</td></tr>
+<tr><td>RA05<div style="height:24mm">filler</div>RZ05</td></tr>
+<tr><td>RA06<div style="height:24mm">filler</div>RZ06</td></tr>
+<tr><td>RA07<div style="height:24mm">filler</div>RZ07</td></tr>
+<tr><td>RA08<div style="height:24mm">filler</div>RZ08</td></tr>
+</tbody></table>
+</section>
+<section class="s">
+<h1>Clone</h1>
+<p>BR-CLONE The period closed with steady demand across the regions, and the figures below were checked against the ledger before release. </p>
+<div style="height:112mm"></div>
+<div class="clone"><p class="lines">CL01<br>CL02<br>CL03<br>CL04<br>CL05<br>CL06<br>CL07<br>CL08<br>CL09<br>CL10<br>CL11<br>CL12<br>CL13<br>CL14</p></div>
+</section>
+<section class="s">
+<h1>Grid</h1>
+<p>BR-GRID The period closed with steady demand across the regions, and the figures below were checked against the ledger before release. </p>
+<div style="display:grid;grid-template-columns:1fr 1fr"><div style="height:34mm;break-inside:avoid">GA01<div style="height:22mm">filler</div>GZ01</div><div style="height:34mm;break-inside:avoid">GA02<div style="height:22mm">filler</div>GZ02</div><div style="height:34mm;break-inside:avoid">GA03<div style="height:22mm">filler</div>GZ03</div><div style="height:34mm;break-inside:avoid">GA04<div style="height:22mm">filler</div>GZ04</div><div style="height:34mm;break-inside:avoid">GA05<div style="height:22mm">filler</div>GZ05</div><div style="height:34mm;break-inside:avoid">GA06<div style="height:22mm">filler</div>GZ06</div><div style="height:34mm;break-inside:avoid">GA07<div style="height:22mm">filler</div>GZ07</div><div style="height:34mm;break-inside:avoid">GA08<div style="height:22mm">filler</div>GZ08</div><div style="height:34mm;break-inside:avoid">GA09<div style="height:22mm">filler</div>GZ09</div><div style="height:34mm;break-inside:avoid">GA10<div style="height:22mm">filler</div>GZ10</div></div>
+</section>
+<section class="s">
+<h1>Columns</h1>
+<p>BR-COLS The period closed with steady demand across the regions, and the figures below were checked against the ledger before release. </p>
+<div class="cols"><p>CO01</p><p>CO02</p><p>CO03</p><p>CO04</p><p>CO05</p><p>CO06</p><p>CO07</p><p>CO08</p><p>CO09</p><p>CO10</p><p>CO11</p><p>CO12</p></div>
+</section>
+</body></html>

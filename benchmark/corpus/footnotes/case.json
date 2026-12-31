@@ -1,0 +1,35 @@
+{
+  "group": "paged",
+  "fonts": [
+    "LiberationSans-Regular.ttf",
+    "LiberationSans-Bold.ttf"
+  ],
+  "script": "report.html",
+  "fields": {
+    "page_size": "A4",
+    "margins": "standard"
+  },
+  "text": "expected.txt",
+  "assert": [
+    {
+      "type": "page_count_between",
+      "min": 3,
+      "max": 3
+    },
+    {
+      "type": "text_on_page",
+      "page": 1,
+      "regex": "(?s)Closing line of part alpha\\..*Footnote alpha"
+    },
+    {
+      "type": "text_on_page",
+      "page": 2,
+      "regex": "(?s)Closing line of part beta\\..*Footnote beta"
+    },
+    {
+      "type": "text_on_page",
+      "page": 3,
+      "regex": "(?s)Closing line of part gamma\\..*Footnote gamma"
+    }
+  ]
+}

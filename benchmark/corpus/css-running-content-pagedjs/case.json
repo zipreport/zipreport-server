@@ -1,0 +1,287 @@
+{
+  "group": "paged",
+  "css_sizes": true,
+  "note": "The document of css-running-content with the paged.js 0.4.3 polyfill.",
+  "fonts": [
+    "LiberationSans-Regular.ttf",
+    "LiberationSans-Bold.ttf"
+  ],
+  "script": "report.html",
+  "fields": {
+    "page_size": "A4",
+    "margins": "none",
+    "js_event": "true",
+    "css_page_size": "true"
+  },
+  "text": "expected.txt",
+  "assert": [
+    {
+      "type": "found_word",
+      "feature": "string-set: content()",
+      "find": "RN-PLAIN\\b",
+      "regex": "Topicone",
+      "mm": [
+        25,
+        0,
+        90,
+        25
+      ]
+    },
+    {
+      "type": "found_word",
+      "feature": "string() on a page that sets nothing",
+      "find": "RN-CARRY\\b",
+      "regex": "Topicone",
+      "mm": [
+        25,
+        0,
+        90,
+        25
+      ]
+    },
+    {
+      "type": "found_text",
+      "feature": "string(first)",
+      "find": "RN-WHICH\\b",
+      "regex": "F:itema"
+    },
+    {
+      "type": "found_text",
+      "feature": "string(last)",
+      "find": "RN-WHICH\\b",
+      "regex": "L:itemc"
+    },
+    {
+      "type": "found_text",
+      "feature": "string(start) carries the page before",
+      "find": "RN-WHICH2\\b",
+      "regex": "S:itemc"
+    },
+    {
+      "type": "all",
+      "feature": "string(first-except)",
+      "all": [
+        {
+          "type": "found_text",
+          "feature": "",
+          "find": "RN-EXCEPT\\b",
+          "regex": "E:\\."
+        }
+      ]
+    },
+    {
+      "type": "found_word",
+      "feature": "string-set: attr()",
+      "find": "RN-ATTR\\b",
+      "regex": "Attrvalue",
+      "mm": [
+        25,
+        0,
+        90,
+        25
+      ]
+    },
+    {
+      "type": "found_word",
+      "feature": "string-set: a string and content()",
+      "find": "RN-LITERAL\\b",
+      "regex": "Set-Named",
+      "mm": [
+        25,
+        0,
+        90,
+        25
+      ]
+    },
+    {
+      "type": "all",
+      "feature": "string-set: two names",
+      "all": [
+        {
+          "type": "found_word",
+          "feature": "",
+          "find": "RN-PAIR\\b",
+          "regex": "Pairone",
+          "mm": [
+            25,
+            0,
+            90,
+            25
+          ]
+        },
+        {
+          "type": "found_word",
+          "feature": "",
+          "find": "RN-PAIR\\b",
+          "regex": "Pairtwo",
+          "mm": [
+            125,
+            0,
+            191,
+            25
+          ]
+        }
+      ]
+    },
+    {
+      "type": "found_word",
+      "feature": "running() and element()",
+      "find": "RN-RUN\\b",
+      "regex": "Simplehead",
+      "mm": [
+        25,
+        0,
+        90,
+        25
+      ]
+    },
+    {
+      "type": "all",
+      "feature": "a running element leaves the text",
+      "all": [
+        {
+          "type": "found_word",
+          "feature": "",
+          "find": "RN-RUN\\b",
+          "regex": "Simplehead",
+          "mm": [
+            25,
+            0,
+            90,
+            25
+          ]
+        },
+        {
+          "type": "found_word",
+          "feature": "",
+          "not": true,
+          "find": "RN-RUN\\b",
+          "regex": "Simplehead",
+          "mm": [
+            25,
+            26,
+            190,
+            250
+          ]
+        }
+      ]
+    },
+    {
+      "type": "found_word",
+      "feature": "a running element stays on later pages",
+      "find": "RN-RUNCARRY\\b",
+      "regex": "Simplehead",
+      "mm": [
+        25,
+        0,
+        90,
+        25
+      ]
+    },
+    {
+      "type": "all",
+      "feature": "rich running element: text and lines",
+      "all": [
+        {
+          "type": "found_word",
+          "feature": "",
+          "find": "RN-RICH\\b",
+          "regex": "Richbold",
+          "mm": [
+            25,
+            0,
+            110,
+            25
+          ]
+        },
+        {
+          "type": "found_word",
+          "feature": "",
+          "find": "RN-RICH\\b",
+          "regex": "Secondline",
+          "mm": [
+            25,
+            0,
+            110,
+            25
+          ]
+        }
+      ]
+    },
+    {
+      "type": "found_color",
+      "feature": "rich running element: background",
+      "find": "RN-RICH\\b",
+      "color": "0050c8",
+      "mm": [
+        25,
+        0,
+        110,
+        25
+      ],
+      "share": 0.02
+    },
+    {
+      "type": "found_color",
+      "feature": "rich running element: border",
+      "find": "RN-RICH\\b",
+      "color": "c80000",
+      "mm": [
+        25,
+        0,
+        110,
+        25
+      ],
+      "share": 0.005
+    },
+    {
+      "type": "found_color",
+      "feature": "rich running element: image",
+      "find": "RN-RICH\\b",
+      "color": "008c3c",
+      "mm": [
+        25,
+        0,
+        110,
+        25
+      ],
+      "share": 0.005
+    },
+    {
+      "type": "all",
+      "feature": "element(name, last)",
+      "all": [
+        {
+          "type": "found_word",
+          "feature": "",
+          "find": "RN-MODES\\b",
+          "regex": "Modetwo",
+          "mm": [
+            25,
+            0,
+            90,
+            25
+          ]
+        },
+        {
+          "type": "found_word",
+          "feature": "",
+          "not": true,
+          "find": "RN-MODES\\b",
+          "regex": "Modeone",
+          "mm": [
+            25,
+            0,
+            190,
+            250
+          ]
+        }
+      ]
+    }
+  ],
+  "source": "css-running-content",
+  "pagedjs": true,
+  "lanes": [
+    "chromium"
+  ]
+}

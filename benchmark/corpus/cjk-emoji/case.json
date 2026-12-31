@@ -1,0 +1,34 @@
+{
+  "group": "ordinary",
+  "fonts": [
+    "LiberationSans-Regular.ttf",
+    "LiberationSans-Bold.ttf",
+    "NotoSansCJK-subset.ttf",
+    "NotoColorEmoji-subset.ttf"
+  ],
+  "script": "report.html",
+  "fields": {
+    "page_size": "A4",
+    "margins": "standard",
+    "js_event": "true"
+  },
+  "text": "expected.txt",
+  "note": "Signals once its fonts are loaded: with settling_time 0 the baseline otherwise printed before they were.",
+  "assert": [
+    {
+      "type": "page_count_between",
+      "min": 1,
+      "max": 1
+    },
+    {
+      "type": "text_on_page",
+      "page": 1,
+      "regex": "\u56db\u534a\u671f\u5831\u544a\u66f8"
+    },
+    {
+      "type": "text_on_page",
+      "page": 1,
+      "regex": "\u9500\u552e\u989d"
+    }
+  ]
+}

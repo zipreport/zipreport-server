@@ -100,6 +100,7 @@ Configuration for the ZipReport rendering engine.
 | `upstreamProxy.resolve`| string  | `"local"` | `"local"`: send the upstream the vetted IP. `"upstream"`: send it the host name, which **moves the security boundary to the upstream**. See [Upstream proxy](#upstream-proxy). |
 | `upstreamProxy.noProxy`| array of strings | `[]` | Public CIDRs or exact `host:port` entries dialled directly instead of through the upstream (still vetted). A CIDR whose network address is not public is rejected at startup (exact host:port entries are not checked); private destinations are always dialled directly anyway. |
 | `upstreamProxy.authProbe`| string | `""` | `host:port` your proxy requires authentication for and lets this account reach (port 443 or another port your proxy allows before its auth rule; an origin it reaches quickly). With credentials in `url`, a `407` for another destination is checked against it, so a page cannot block upstream use by requesting destinations your proxy refuses with `407`. Sent to the proxy as written; must not be on this host or be the proxy itself (its configured name, or an IP literal of its address, at its port; another name for the proxy is not detected). An IPv6 zone (`%eth0`) is refused. See [Upstream proxy](#upstream-proxy). |
+| `browserPath`          | string  | `""`    | Absolute path of a Chromium binary to run instead of the pinned Chrome for Testing build, for example [zchromium](../README.md#using-zchromium). The server refuses to start if it is missing or not executable. Its version and checksum are not checked. `ZIPREPORT_BROWSER` overrides it. |
 
 #### Upstream proxy
 
@@ -354,7 +355,8 @@ The secret is not part of this example: supply `apiServer.authTokenSecret` (at l
 5. **File Permissions**: Log files will be created with permissions specified in `log.filePermissions`. The default (
    420 = 0644) makes files readable by all users but writable only by the owner.
 
-6. **Browser**: The browser is always the pinned Chrome for Testing build (`browser.Version`); the `bin=` option of rod's
+6. **Browser**: The browser is the pinned Chrome for Testing build (`browser.Version`) unless `zipReport.browserPath`
+   names another one, which you must then keep current yourself; the `bin=` option of rod's
    `rod` environment variable is no longer honoured. Chrome runs with site isolation enabled, which starts more renderer
    processes per job, so container memory limits may need raising. Site isolation only contains a renderer exploit when
    Chrome's sandbox is on; in containers Chrome runs with `--no-sandbox`.
@@ -380,5 +382,6 @@ working directory). If the file cannot be read, startup fails.
   `zipreport-server -sample-config > config.json` to start a new file.
 - `zipreport-server -version` prints the version.
 - `ZIPREPORT_API_KEY` overrides `apiServer.authTokenSecret` (see [Environment Variables](#environment-variables)).
+- `ZIPREPORT_BROWSER` overrides `zipReport.browserPath`.
 
 A sample configuration file is available at `config/config.sample.json`.

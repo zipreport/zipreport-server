@@ -1,0 +1,145 @@
+{
+  "group": "paged",
+  "css_sizes": true,
+  "note": "The document of css-vertical with the paged.js 0.4.3 polyfill.",
+  "fonts": [
+    "LiberationSans-Regular.ttf",
+    "LiberationSans-Bold.ttf"
+  ],
+  "script": "report.html",
+  "fields": {
+    "page_size": "A5",
+    "margins": "none",
+    "js_event": "true",
+    "css_page_size": "true"
+  },
+  "text": "expected.txt",
+  "assert": [
+    {
+      "type": "found_word",
+      "feature": "vertical-rl starts at the right edge",
+      "find": "VTFIRST",
+      "regex": "VTFIRST",
+      "mm": [
+        108,
+        19,
+        130,
+        70
+      ]
+    },
+    {
+      "type": "all",
+      "feature": "lines go to the left",
+      "all": [
+        {
+          "type": "found_word",
+          "feature": "",
+          "find": "VTSECOND",
+          "regex": "VTSECOND",
+          "mm": [
+            20,
+            19,
+            115,
+            70
+          ]
+        }
+      ]
+    },
+    {
+      "type": "all",
+      "feature": "text goes on on later pages",
+      "all": [
+        {
+          "type": "found_text",
+          "feature": "",
+          "not": true,
+          "find": "VTFIRST",
+          "regex": "VTEND"
+        },
+        {
+          "type": "found_text",
+          "feature": "",
+          "find": "VTEND",
+          "regex": "VTEND"
+        }
+      ]
+    },
+    {
+      "type": "found_word",
+      "feature": "a forced break starts at the right edge",
+      "find": "VTNEXT",
+      "regex": "VTNEXT",
+      "mm": [
+        108,
+        19,
+        130,
+        70
+      ]
+    },
+    {
+      "type": "found_word",
+      "feature": "ruby",
+      "find": "VTNEXT",
+      "regex": "rubytext",
+      "mm": [
+        108,
+        19,
+        135,
+        120
+      ]
+    },
+    {
+      "type": "all",
+      "feature": "margin boxes",
+      "all": [
+        {
+          "type": "found_word",
+          "feature": "",
+          "find": "VTFIRST",
+          "regex": "^vtop",
+          "mm": [
+            50,
+            0,
+            98,
+            20
+          ]
+        },
+        {
+          "type": "found_word",
+          "feature": "",
+          "find": "VTFIRST",
+          "regex": "^vside",
+          "mm": [
+            128,
+            60,
+            148,
+            150
+          ]
+        }
+      ]
+    },
+    {
+      "type": "page_numbers",
+      "feature": "page counter and total",
+      "area": "page",
+      "regex": "Page (\\d+) of (\\d+)"
+    },
+    {
+      "type": "found_word",
+      "feature": "footnote at the block end",
+      "find": "VTNOTE",
+      "regex": "Vnote",
+      "mm": [
+        0,
+        0,
+        40,
+        210
+      ]
+    }
+  ],
+  "source": "css-vertical",
+  "pagedjs": true,
+  "lanes": [
+    "chromium"
+  ]
+}

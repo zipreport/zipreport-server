@@ -1,0 +1,51 @@
+{
+  "group": "paged",
+  "css_sizes": true,
+  "fonts": [
+    "LiberationSans-Regular.ttf",
+    "LiberationSans-Bold.ttf"
+  ],
+  "script": "report.html",
+  "fields": {
+    "page_size": "A4",
+    "margins": "standard",
+    "css_page_size": "true"
+  },
+  "text": "expected.txt",
+  "assert": [
+    {
+      "type": "page_count_between",
+      "min": 3,
+      "max": 3
+    },
+    {
+      "type": "page_size",
+      "page": 1,
+      "mm": [
+        210,
+        297
+      ]
+    },
+    {
+      "type": "page_size",
+      "page": 2,
+      "mm": [
+        297,
+        210
+      ]
+    },
+    {
+      "type": "page_size",
+      "page": 3,
+      "mm": [
+        210,
+        297
+      ]
+    },
+    {
+      "type": "text_on_page",
+      "page": 2,
+      "regex": "Wide table"
+    }
+  ]
+}

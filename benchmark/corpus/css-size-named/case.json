@@ -1,0 +1,27 @@
+{
+  "group": "paged",
+  "css_sizes": true,
+  "note": "Paper by name and orientation, chosen by the page name of body. The request asks for the same paper.",
+  "fonts": [
+    "LiberationSans-Regular.ttf",
+    "LiberationSans-Bold.ttf"
+  ],
+  "script": "report.html",
+  "fields": {
+    "page_size": "Letter",
+    "margins": "standard",
+    "css_page_size": "true"
+  },
+  "text": "expected.txt",
+  "assert": [
+    {
+      "type": "found_size",
+      "feature": "size: letter landscape, by the page name of body",
+      "find": "SN-ONE",
+      "mm": [
+        279.4,
+        215.9
+      ]
+    }
+  ]
+}

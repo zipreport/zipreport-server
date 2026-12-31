@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<style>
+@font-face { font-family: Body; src: url("fonts/LiberationSans-Regular.ttf"); font-weight: normal; }
+@font-face { font-family: Body; src: url("fonts/LiberationSans-Bold.ttf"); font-weight: bold; }
+body { font-family: Body; font-size: 11pt; margin: 0; }
+</style>
+</head>
+<body>
+<h1>Sales by region</h1>
+<svg id="chart" width="600" height="360" viewBox="0 0 600 360"></svg>
+<p>Drawn by script from five values.</p>
+<script>
+const data = [["North", 120], ["South", 95], ["East", 143], ["West", 78], ["Central", 160]];
+const svg = document.getElementById('chart');
+function add(tag, attrs, text) {
+  const e = document.createElementNS('http://www.w3.org/2000/svg', tag);
+  for (const k in attrs) e.setAttribute(k, attrs[k]);
+  if (text !== undefined) e.textContent = text;
+  svg.appendChild(e);
+}
+for (let i = 0; i <= 8; i++) add('line', {x1: 40, x2: 590, y1: 320 - i * 36, y2: 320 - i * 36, stroke: '#ddd'});
+data.forEach(function (d, i) {
+  const x = 60 + i * 108, h = d[1] * 1.8;
+  add('rect', {x: x, y: 320 - h, width: 70, height: h, fill: 'hsl(' + (i * 70) + ', 55%, 45%)'});
+  add('text', {x: x + 35, y: 312 - h, 'text-anchor': 'middle'}, String(d[1]));
+  add('text', {x: x + 35, y: 340, 'text-anchor': 'middle'}, d[0]);
+});
+document.fonts.ready.then(function () { console.log('zpt-view-ready'); });
+</script>
+</body></html>

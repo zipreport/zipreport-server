@@ -30,6 +30,7 @@ const (
 	ParamJsTimeout    = "timeout_js"        // js event timeout, in seconds(int)
 	ParamJsEvent      = "js_event"          // usage of js triggered event (bool)
 	IgnoreSslErr      = "ignore_ssl_errors" // ignore ssl errors (bool)
+	ParamCSSPageSize  = "css_page_size"     // the document's @page size and margins win (bool)
 )
 
 var errInvalidPageSize = errors.New("invalid page size")
@@ -171,6 +172,7 @@ func buildRenderJob(c *gin.Context, reqId uuid.UUID) (*render.Job, io.Closer, er
 	job.JsTimeoutS = clampInt(optionalIntValue(c, ParamJsTimeout, render.JobDefaultJsTimeout), 1, render.JobMaxJsTimeout)
 	job.UseJSEvent = optionalBoolValue(c, ParamJsEvent, false)
 	job.IgnoreSSLErrors = optionalBoolValue(c, IgnoreSslErr, false)
+	job.CSSPageSize = optionalBoolValue(c, ParamCSSPageSize, false)
 
 	return job, report, nil
 }

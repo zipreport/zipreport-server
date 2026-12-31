@@ -1,0 +1,54 @@
+{
+  "group": "paged",
+  "css_sizes": true,
+  "timed": true,
+  "fonts": [
+    "LiberationSans-Regular.ttf",
+    "LiberationSans-Bold.ttf"
+  ],
+  "script": "report.html",
+  "fields": {
+    "page_size": "A4",
+    "margins": "standard",
+    "css_page_size": "true"
+  },
+  "generate": "book-long",
+  "note": "A book of 60 to 130 pages: contents, running headers, footnotes, tables and figures.",
+  "assert": [
+    {
+      "type": "page_count_between",
+      "feature": "60 to 130 pages",
+      "min": 60,
+      "max": 130
+    },
+    {
+      "type": "toc_numbers_match",
+      "feature": "contents give the right pages",
+      "toc_page": 2,
+      "entries": [
+        "@chapters"
+      ]
+    },
+    {
+      "type": "header_follows",
+      "feature": "running header names the chapter",
+      "from": 3,
+      "regex": "^(Chapter \\d\\d) \\w+ \\w+\\.$",
+      "second": "(Chapter \\d\\d)",
+      "min": 60
+    },
+    {
+      "type": "page_numbers",
+      "feature": "page number and total on every page",
+      "from": 2,
+      "regex": "Page (\\d+) of (\\d+)"
+    },
+    {
+      "type": "pairs_on_same_page",
+      "feature": "footnotes on the page of their call",
+      "regex": "Call(\\d{3})",
+      "second": "Note(\\d{3})",
+      "min": 100
+    }
+  ]
+}

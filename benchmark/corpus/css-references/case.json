@@ -1,0 +1,102 @@
+{
+  "group": "paged",
+  "css_sizes": true,
+  "note": "Page references, quoted headings and leaders.",
+  "fonts": [
+    "LiberationSans-Regular.ttf",
+    "LiberationSans-Bold.ttf"
+  ],
+  "script": "report.html",
+  "fields": {
+    "page_size": "A4",
+    "margins": "standard",
+    "css_page_size": "true"
+  },
+  "text": "expected.txt",
+  "assert": [
+    {
+      "type": "reference",
+      "feature": "target-counter() in ::after",
+      "regex": "NUM:\\s*(\\d+)",
+      "second": "RF-LATE"
+    },
+    {
+      "type": "reference",
+      "feature": "target-counter() to an earlier page",
+      "regex": "BACK:\\s*(\\d+)",
+      "second": "RF-ONE"
+    },
+    {
+      "type": "reference",
+      "feature": "target-counter() in ::before",
+      "regex": "(\\d+)\\s*:PRE",
+      "second": "RF-LATE"
+    },
+    {
+      "type": "reference",
+      "feature": "target-counter() with text around it",
+      "regex": "MIX: ?\\(see page (\\d+)\\)",
+      "second": "RF-LATE"
+    },
+    {
+      "type": "reference",
+      "feature": "target-counter() in roman numerals",
+      "regex": "ROM:\\s*([ivxl]+)\\b",
+      "second": "RF-LATE"
+    },
+    {
+      "type": "found_text",
+      "feature": "target-counter() of another counter",
+      "find": "RF-LINKS",
+      "regex": "CHAP:\\s*4\\b"
+    },
+    {
+      "type": "reference",
+      "feature": "target-counter() on another attribute",
+      "regex": "DATA:\\s*(\\d+)",
+      "second": "RF-LATE"
+    },
+    {
+      "type": "found_text",
+      "feature": "target-text()",
+      "find": "RF-LINKS",
+      "regex": "TT:\\s*Lateheading"
+    },
+    {
+      "type": "found_text",
+      "feature": "target-text(content)",
+      "find": "RF-LINKS",
+      "regex": "TTC:\\s*Lateheading"
+    },
+    {
+      "type": "found_text",
+      "feature": "target-text(before)",
+      "find": "RF-LINKS",
+      "regex": "TTB:\\s*Pre-"
+    },
+    {
+      "type": "found_text",
+      "feature": "target-text(after)",
+      "find": "RF-LINKS",
+      "regex": "TTA:\\s*-post"
+    },
+    {
+      "type": "found_text",
+      "feature": "target-text(first-letter)",
+      "find": "RF-LINKS",
+      "regex": "TTF:\\s*L\\b"
+    },
+    {
+      "type": "found_text",
+      "feature": "leader() with a string",
+      "find": "RF-LINKS",
+      "regex": "DOTS[\\s.]*\\.{10,}\\s*END"
+    },
+    {
+      "type": "found_text",
+      "feature": "leader(dotted)",
+      "find": "RF-LINKS",
+      "regex": "KDOTS[\\s.]*\\.{10,}\\s*KEND"
+    }
+  ]
+}

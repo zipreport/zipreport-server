@@ -25,6 +25,7 @@ curl -X POST http://localhost:6543/v2/render \
 - Pages with dynamic content: send `js_event=true` and have the top-level page call `console.log("zpt-view-ready")` when
   it is done. A signal from a cross-site iframe is not seen. If the signal never comes, the PDF is printed anyway after
   `timeout_js`.
+- `css_page_size=true` makes the document's `@page` size and margins win over `page_size` and `margins`.
 - Pages can load public URLs, but not private or local ones, unless the operator allows them in `zipReport.egressAllow`.
 
 ## Life of a render job
@@ -48,6 +49,9 @@ Chrome runs in one of two modes, chosen by `needsNoSandbox()`:
 | Dedicated | everywhere else | its own sandboxed Chrome process |
 
 Code that closes, replaces or counts browsers must be right in both.
+
+The browser is the pinned Chrome unless `zipReport.browserPath` (or `ZIPREPORT_BROWSER`) names another one, such as
+zchromium, which prints more of CSS paged media. The pin of the zchromium image is in `Dockerfile.zchromium`.
 
 ## Rules that must keep holding
 

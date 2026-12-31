@@ -1,0 +1,25 @@
+{
+  "group": "ordinary",
+  "generate": "text-long",
+  "fonts": [
+    "LiberationSerif-Regular.ttf",
+    "LiberationSerif-Bold.ttf"
+  ],
+  "script": "report.html",
+  "fields": {
+    "page_size": "A4",
+    "margins": "standard"
+  },
+  "assert": [
+    {
+      "type": "page_count_between",
+      "min": 200,
+      "max": 400
+    },
+    {
+      "type": "text_on_page",
+      "page": 1,
+      "regex": "Section 001"
+    }
+  ]
+}
