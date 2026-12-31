@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: MIT
+
 // Command bench compares render servers that speak POST /v2/render: how fast they are and what they print.
 // It needs Docker; see README.md in the parent directory.
 package main

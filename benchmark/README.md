@@ -13,11 +13,12 @@ that of the two packages, not of the paged media changes.
 
 ## Run
 
-    make bench-quick ZCHROMIUM=<archive>    # smoke run, not a measurement
-    make bench ZCHROMIUM=<archive>          # timing, quality and report; about an hour
+    make bench-quick    # smoke run, not a measurement
+    make bench          # timing, quality and report; about an hour
     go run ./benchmark/bench run --aa && go run ./benchmark/bench report    # control run, about 40 minutes
 
-`<archive>` is the `zchromium-VERSION-linux-x64.tar.gz` package. Both images are built from it and this repository.
+Both images are built from this repository, the second with the zchromium build that `Dockerfile.zchromium` pins. To
+compare another build, add `ZCHROMIUM=<archive>`, a `zchromium-VERSION-linux-x64.tar.gz` package.
 
 The control run times the baseline against itself. More than one cell with a verdict means the harness is biased, and
 `report` exits non-zero.

@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: MIT
+
 package main
 
 // The quality checks work on text already extracted by poppler, so that their tests need no PDF.

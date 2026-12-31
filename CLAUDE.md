@@ -19,8 +19,8 @@ make test-fixtures      # Regenerate .zpt fixtures from source HTML files
 make fmt                # Format code
 make lint               # Run golangci-lint and govulncheck (requires golangci-lint 2.15.0 built with go >= go.mod, govulncheck 1.9.0; the target checks and prints install commands)
 make docker             # Build Docker image
-make docker-zchromium   # Image with zchromium instead of Chrome (ZCHROMIUM=<archive>)
-make bench              # Speed and output of Chrome against zchromium (ZCHROMIUM=<archive>; benchmark/README.md)
+make docker-zchromium   # Image with zchromium instead of Chrome (the pinned published build, or ZCHROMIUM=<archive>)
+make bench              # Speed and output of Chrome against zchromium (benchmark/README.md)
 make sbom               # Update SBOM.md (shipped components with version and license)
 make certificate        # Generate self-signed TLS certificates
 ```

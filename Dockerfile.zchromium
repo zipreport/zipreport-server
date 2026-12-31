@@ -1,10 +1,20 @@
-# zipreport-server with zchromium in place of the pinned Chrome (linux/amd64 only). The context is the directory of the
-# zchromium archive; see "Using zchromium" in README.md.
+# SPDX-License-Identifier: MIT
+
+# zipreport-server with zchromium in place of the pinned Chrome (linux/amd64 only); see "Using zchromium" in README.md.
 ARG BASE=zipreport-server:local
+
+# The published build. Bump both lines together; the hash is in the release notes of zipreport/zchromium.
+# `make docker-zchromium ZCHROMIUM=<archive>` replaces this stage with a local archive.
+FROM scratch AS archive
+ADD --checksum=sha256:c7dc2581220cefec82c83ebe995394258166b9f262ab1f94248c0c9f851b45de \
+    https://github.com/zipreport/zchromium/releases/download/159.0.8154.112-1/zchromium-159.0.8154.112-linux-x64.tar.gz \
+    /zchromium.tar.gz
+
 FROM ${BASE}
-ARG ARCHIVE
 USER root
-ADD ${ARCHIVE} /opt/
-RUN ln -s /opt/zchromium-*/ /opt/zchromium && /opt/zchromium/headless_shell --version
+RUN --mount=from=archive,target=/archive \
+    mkdir -p /opt/zchromium && \
+    tar xzf /archive/zchromium.tar.gz -C /opt/zchromium --strip-components=1 --no-same-owner && \
+    /opt/zchromium/headless_shell --version
 ENV ZIPREPORT_BROWSER=/opt/zchromium/headless_shell
 USER zipreport

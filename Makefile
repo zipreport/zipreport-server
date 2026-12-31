@@ -72,14 +72,16 @@ lint:
 docker:
 	docker build --build-arg VERSION=$(VERSION) -t zipreport-server:$(VERSION) .
 
-# The server with zchromium instead of the pinned Chrome: make docker-zchromium ZCHROMIUM=path/to/zchromium-VERSION-linux-x64.tar.gz
+# The server with zchromium instead of the pinned Chrome: the published build that Dockerfile.zchromium pins, or a local
+# archive with ZCHROMIUM=path/to/zchromium-VERSION-linux-x64.tar.gz
 ZCHROMIUM ?=
 ZCHROMIUM_BASE ?= zipreport-server:$(VERSION)
 
 docker-zchromium: docker
-	@test -f "$(ZCHROMIUM)" || { echo "set ZCHROMIUM to the zchromium archive"; exit 1; }
-	docker build -f Dockerfile.zchromium --build-arg BASE=$(ZCHROMIUM_BASE) --build-arg ARCHIVE="$(notdir $(ZCHROMIUM))" \
-	      -t zipreport-server:$(VERSION)-zchromium "$(dir $(ZCHROMIUM))"
+	set -e; ctx=$$(mktemp -d); trap 'rm -rf "$$ctx"' EXIT; \
+	if [ -n "$(ZCHROMIUM)" ]; then cp "$(ZCHROMIUM)" "$$ctx/zchromium.tar.gz"; local="--build-context archive=$$ctx"; fi; \
+	docker build -f Dockerfile.zchromium --platform linux/amd64 --build-arg BASE=$(ZCHROMIUM_BASE) $$local \
+	      -t zipreport-server:$(VERSION)-zchromium "$$ctx"
 
 # Chrome against zchromium (benchmark/README.md). BENCH_FLAGS goes to the run and quality steps.
 BENCH = $(GOCMD) run ./benchmark/bench

@@ -452,16 +452,22 @@ ignored.
 
 ### Using zchromium
 
-zchromium is a Chromium with more of CSS paged media: footnotes, running headers, page references and leaders without
-paged.js. Unpack its archive and name the binary in `zipReport.browserPath` or `ZIPREPORT_BROWSER`; clients should send
+[zchromium](https://github.com/zipreport/zchromium) is a Chromium with more of CSS paged media: footnotes, running
+headers, page references and leaders without paged.js. Its
+[template guide](https://github.com/zipreport/zchromium/blob/main/AGENTS.md) shows how to write each of them. Unpack the
+archive of a [release](https://github.com/zipreport/zchromium/releases) and name the binary in `zipReport.browserPath` or `ZIPREPORT_BROWSER`; clients should send
 `css_page_size=true`, so that the page sizes of the document count. Linux x86-64 only.
 
 ```shell
 ZIPREPORT_BROWSER=/opt/zchromium/headless_shell ./bin/zipreport-server -c config/config.json
 
 # A Docker image with zchromium: zipreport-server:<version>-zchromium
-make docker-zchromium ZCHROMIUM=path/to/zchromium-VERSION-linux-x64.tar.gz
+make docker-zchromium
 ```
+
+The image uses the published build that `Dockerfile.zchromium` pins by version and SHA-256. Add `ZCHROMIUM=<archive>` to
+use an archive of your own. zchromium gets no updates from the weekly Chrome check: when it publishes a new build, change
+the pin and build the image again.
 
 [benchmark/](./benchmark/README.md) compares its speed and output with the pinned Chrome.
 
