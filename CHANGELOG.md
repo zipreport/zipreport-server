@@ -5,7 +5,7 @@ All notable changes to ZipReport Server will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased]
+## [3.2.0]
 
 ### Added
 - New `zipReport.browserPath` (or `ZIPREPORT_BROWSER`) runs another Chromium binary, such as zchromium, instead of the pinned Chrome; `make docker-zchromium` builds an image with it
