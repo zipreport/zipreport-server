@@ -83,27 +83,15 @@ jobs:
 
       # The scanned image must also work: apk packages float, so it can differ from the one CI tested.
       - name: Render a PDF with the release image
-        run: |
-          out="${RUNNER_TEMP:-/tmp}/release-check.pdf"
-          key=$(openssl rand -hex 32)
-          echo "::add-mask::$key"
-          trap 'docker rm -f zipreport-release-check >/dev/null 2>&1' EXIT
-          docker run -d --name zipreport-release-check -p 6543:6543 -e ZIPREPORT_API_KEY="$key" zipreport-server:scan
-          for i in $(seq 1 30); do
-            curl -s -o /dev/null --max-time 5 http://localhost:6543/ && break
-            sleep 1
-          done
-          code=$(curl -s --max-time 120 -o "$out" -w '%{http_code}' -X POST http://localhost:6543/v2/render \
-            -H "X-Auth-Key: $key" -F "report=@test/fixtures/test.zpt" -F "script=test.html" \
-            -F "page_size=A4" -F "margins=standard") || true
-          if [ "$code" != 200 ] || [ "$(head -c 4 "$out")" != "%PDF" ]; then
-            echo "Release image cannot render (HTTP $code)"
-            docker logs zipreport-release-check
-            exit 1
-          fi
-          echo "Release image rendered a PDF"
+        run: .github/scripts/render-check.sh zipreport-server:scan
 
-      # Runs only if the scan and the render check passed.
+      # The default builder, because only it sees the local image. zchromium adds no OS packages, so the scan above covers it.
+      - name: Render a PDF with the zchromium image
+        run: |
+          docker build --builder default -f Dockerfile.zchromium --build-arg BASE=zipreport-server:scan -t zipreport-server:scan-zchromium .
+          .github/scripts/render-check.sh zipreport-server:scan-zchromium zchromium
+
+      # Runs only if the scan and the render checks passed.
       - name: Build and push Docker image
         id: docker_build
         uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7
@@ -115,6 +103,34 @@ jobs:
           build-args: |
             VERSION=${{ steps.meta.outputs.version }}
           platforms: linux/amd64,linux/arm64
+          sbom: true
+          provenance: true
+
+      # <version>-zchromium, <major>.<minor>-zchromium, <major>-zchromium and latest-zchromium
+      - name: Extract metadata of the zchromium image
+        id: meta_zchromium
+        uses: docker/metadata-action@dc802804100637a589fabce1cb79ff13a1411302 # v6
+        with:
+          images: ghcr.io/${{ github.repository }}
+          flavor: |
+            suffix=-zchromium,onlatest=true
+          tags: |
+            type=semver,pattern={{version}}
+            type=semver,pattern={{major}}.{{minor}}
+            type=semver,pattern={{major}}
+
+      # On top of the image pushed above. zchromium exists for amd64 only.
+      - name: Build and push the zchromium image
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7
+        with:
+          context: .
+          file: Dockerfile.zchromium
+          push: true
+          tags: ${{ steps.meta_zchromium.outputs.tags }}
+          labels: ${{ steps.meta_zchromium.outputs.labels }}
+          build-args: |
+            BASE=ghcr.io/${{ github.repository }}@${{ steps.docker_build.outputs.digest }}
+          platforms: linux/amd64
           sbom: true
           provenance: true
 

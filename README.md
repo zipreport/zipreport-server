@@ -387,6 +387,9 @@ docker pull ghcr.io/zipreport/zipreport-server:latest
 # Or specific version
 docker pull ghcr.io/zipreport/zipreport-server:3.1.1
 
+# With zchromium instead of Chrome (amd64 only), see "Using zchromium"
+docker pull ghcr.io/zipreport/zipreport-server:latest-zchromium
+
 # Run with mounted configuration
 docker run -p 6543:6543 \
   -v $(pwd)/config:/app/config \
@@ -450,29 +453,38 @@ including the one in the Docker build), update the expected URLs and `chrome-<Ve
 build unless `zipReport.browserPath` names another browser; the `bin=` option of rod's `rod` environment variable is
 ignored.
 
+A weekly check opens an issue when the released Chrome or zchromium is two major versions behind Chrome Stable; a fix
+reaches users only with a new release.
+
 ### Using zchromium
 
 [zchromium](https://github.com/zipreport/zchromium) is a Chromium with more of CSS paged media: footnotes, running
 headers, page references and leaders without paged.js. Its
-[template guide](https://github.com/zipreport/zchromium/blob/main/AGENTS.md) shows how to write each of them. Unpack the
-archive of a [release](https://github.com/zipreport/zchromium/releases) and name the binary in `zipReport.browserPath` or `ZIPREPORT_BROWSER`; clients should send
-`css_page_size=true`, so that the page sizes of the document count. Linux x86-64 only.
+[template guide](https://github.com/zipreport/zchromium/blob/main/AGENTS.md) shows how to write each of them. Clients
+should send `css_page_size=true`, so that the page sizes of the document count. Linux x86-64 only.
+
+Every release after 3.1.1 has an image with it, under the tags of the normal image with `-zchromium` added:
+
+```shell
+docker run -p 6543:6543 -e ZIPREPORT_API_KEY ghcr.io/zipreport/zipreport-server:latest-zchromium
+```
+
+Without Docker, unpack the archive of a [zchromium release](https://github.com/zipreport/zchromium/releases) and name the
+binary in `zipReport.browserPath` or `ZIPREPORT_BROWSER`:
 
 ```shell
 ZIPREPORT_BROWSER=/opt/zchromium/headless_shell ./bin/zipreport-server -c config/config.json
-
-# A Docker image with zchromium: zipreport-server:<version>-zchromium
-make docker-zchromium
 ```
 
-The image uses the published build that `Dockerfile.zchromium` pins by version and SHA-256. Add `ZCHROMIUM=<archive>` to
-use an archive of your own. zchromium gets no updates from the weekly Chrome check: when it publishes a new build, change
-the pin and build the image again.
+To build the image yourself, or to move to a newer zchromium:
+
+```shell
+make docker-zchromium     # zipreport-server:<version>-zchromium; add ZCHROMIUM=<archive> to use an archive of your own
+make update-zchromium     # pin the newest zchromium release in Dockerfile.zchromium, by version and SHA-256
+make test-zchromium       # the full test suite with zchromium, in a container
+```
 
 [benchmark/](./benchmark/README.md) compares its speed and output with the pinned Chrome.
-
-A weekly check opens an issue when the released Chrome is two major versions behind Stable; a fix reaches users only
-with a new release.
 
 ### Generate Self-Signed Certificates
 

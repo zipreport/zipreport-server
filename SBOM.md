@@ -11,6 +11,7 @@ Every release also has machine-readable SBOMs (CycloneDX and SPDX) attached: `sb
 |---|---|---|
 | Go standard library | 1.27.5 | BSD-3-Clause |
 | Chrome for Testing | 159.0.8154.112 | Several; open `chrome://credits` in it |
+| [zchromium](https://github.com/zipreport/zchromium), only in the `-zchromium` images | 159.0.8154.112-1 | BSD-3-Clause, with those of Chromium |
 
 The Docker image also contains [Wolfi](https://github.com/wolfi-dev) packages. Their versions are set when a release is
 built, so they are listed only in that release's `bom-*.json` files.

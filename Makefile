@@ -11,7 +11,7 @@ GOVULNCHECK_VERSION ?= 1.9.0
 VERSION ?= $(shell git describe --tags --always --dirty 2>/dev/null || echo "dev")
 LDFLAGS = -ldflags="-s -w -X main.Version=$(VERSION)"
 
-.PHONY: all build test test-integration test-short test-upstream test-fixtures clean fmt lint docker docker-zchromium bench bench-quick bench-images certificate sbom
+.PHONY: all build test test-integration test-short test-upstream test-fixtures clean fmt lint docker docker-zchromium test-zchromium update-zchromium bench bench-quick bench-images certificate sbom
 
 all: build
 
@@ -82,6 +82,16 @@ docker-zchromium: docker
 	if [ -n "$(ZCHROMIUM)" ]; then cp "$(ZCHROMIUM)" "$$ctx/zchromium.tar.gz"; local="--build-context archive=$$ctx"; fi; \
 	docker build -f Dockerfile.zchromium --platform linux/amd64 --build-arg BASE=$(ZCHROMIUM_BASE) $$local \
 	      -t zipreport-server:$(VERSION)-zchromium "$$ctx"
+
+# The full suite in a container, with zchromium where the tests expect the pinned Chrome
+test-zchromium:
+	docker build -f Dockerfile.test -t zipreport-test:zchromium-base .
+	docker build -f Dockerfile.zchromium --platform linux/amd64 --target test --build-arg BASE=zipreport-test:zchromium-base \
+	      -t zipreport-test:zchromium .
+	docker run --rm -v "$(CURDIR)/test:/app/test" zipreport-test:zchromium
+
+update-zchromium:
+	./.github/scripts/update-zchromium.sh
 
 # Chrome against zchromium (benchmark/README.md). BENCH_FLAGS goes to the run and quality steps.
 BENCH = $(GOCMD) run ./benchmark/bench

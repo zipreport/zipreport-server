@@ -19,8 +19,9 @@ for arch in amd64 arm64; do
 done | LC_ALL=C sort -u | sed '/^$/d' > "$tmp/shipped"
 
 chrome=$(sed -n 's/^const Version = "\(.*\)"/\1/p' pkg/browser/browser.go)
+zchromium=$(sed -n 's|^ *https://.*/download/\([^/]*\)/zchromium-.*|\1|p' Dockerfile.zchromium)
 gover=$(go list -m -f '{{.GoVersion}}')
-[ -n "$chrome" ] && [ -n "$gover" ] && [ -s "$tmp/shipped" ]
+[ -n "$chrome" ] && [ -n "$zchromium" ] && [ -n "$gover" ] && [ -s "$tmp/shipped" ]
 
 {
   cat <<EOF
@@ -37,6 +38,7 @@ Every release also has machine-readable SBOMs (CycloneDX and SPDX) attached: \`s
 |---|---|---|
 | Go standard library | $gover | BSD-3-Clause |
 | Chrome for Testing | $chrome | Several; open \`chrome://credits\` in it |
+| [zchromium](https://github.com/zipreport/zchromium), only in the \`-zchromium\` images | $zchromium | BSD-3-Clause, with those of Chromium |
 
 The Docker image also contains [Wolfi](https://github.com/wolfi-dev) packages. Their versions are set when a release is
 built, so they are listed only in that release's \`bom-*.json\` files.
