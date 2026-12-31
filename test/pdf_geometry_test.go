@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: MIT
+
 package test
 
 import (
@@ -99,5 +101,30 @@ func TestE2E_PDFGeometry(t *testing.T) {
 				assert.Greater(t, w, h)
 			}
 		})
+	}
+}
+
+func TestToPDFOptions_CSSPageSize(t *testing.T) {
+	assert.False(t, (&render.Job{}).ToPDFOptions().PreferCSSPageSize)
+	assert.True(t, (&render.Job{CSSPageSize: true}).ToPDFOptions().PreferCSSPageSize)
+}
+
+// TestE2E_CSSPageSize checks that the document's page size counts only when the request asks for it.
+func TestE2E_CSSPageSize(t *testing.T) {
+	if testing.Short() {
+		t.Skip("needs Chrome")
+	}
+	_, engine, _, cancel := setupTestServer(t)
+	defer cancel()
+	defer engine.Shutdown()
+
+	for css, want := range map[bool][2]float64{false: {8.3 * 72, 11.7 * 72}, true: {4 * 72, 6 * 72}} {
+		job := newInlineJob(t, `<html><style>@page { size: 4in 6in; margin: 0 }</style><body>x</body></html>`)
+		job.CSSPageSize = css
+		res := engine.RenderJob(job)
+		require.True(t, res.Success, "render: %v", res.Error)
+		w, h := pdfMediaBox(t, res.Output)
+		assert.InDelta(t, want[0], w, 2, "width pt, css_page_size=%v", css)
+		assert.InDelta(t, want[1], h, 2, "height pt, css_page_size=%v", css)
 	}
 }

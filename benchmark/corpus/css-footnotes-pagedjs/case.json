@@ -1,0 +1,212 @@
+{
+  "group": "paged",
+  "css_sizes": true,
+  "note": "The document of css-footnotes with the paged.js 0.4.3 polyfill.",
+  "fonts": [
+    "LiberationSans-Regular.ttf",
+    "LiberationSans-Bold.ttf"
+  ],
+  "script": "report.html",
+  "fields": {
+    "page_size": "A4",
+    "margins": "none",
+    "js_event": "true",
+    "css_page_size": "true"
+  },
+  "text": "expected.txt",
+  "assert": [
+    {
+      "type": "pairs_on_same_page",
+      "feature": "each note on the page of its call",
+      "regex": "Call(\\d\\d)",
+      "second": "Note(\\d\\d)",
+      "min": 11
+    },
+    {
+      "type": "all",
+      "feature": "notes at the page end",
+      "all": [
+        {
+          "type": "found_word",
+          "feature": "",
+          "find": "FN-BASIC",
+          "regex": "Note01",
+          "mm": [
+            15,
+            235,
+            200,
+            290
+          ]
+        },
+        {
+          "type": "found_word",
+          "feature": "",
+          "find": "FN-BASIC",
+          "regex": "Note02",
+          "mm": [
+            15,
+            235,
+            200,
+            290
+          ]
+        },
+        {
+          "type": "found_word",
+          "feature": "",
+          "find": "FN-MARK",
+          "regex": "Note03",
+          "mm": [
+            15,
+            235,
+            200,
+            290
+          ]
+        }
+      ]
+    },
+    {
+      "type": "all",
+      "feature": "calls and markers numbered",
+      "all": [
+        {
+          "type": "found_text",
+          "feature": "",
+          "find": "FN-BASIC",
+          "regex": "Call01\\s*1"
+        },
+        {
+          "type": "found_text",
+          "feature": "",
+          "find": "FN-BASIC",
+          "regex": "Call02\\s*2"
+        },
+        {
+          "type": "found_text",
+          "feature": "",
+          "find": "FN-BASIC",
+          "regex": "1\\.?\\s*Note01"
+        },
+        {
+          "type": "found_text",
+          "feature": "",
+          "find": "FN-BASIC",
+          "regex": "2\\.?\\s*Note02"
+        }
+      ]
+    },
+    {
+      "type": "found_text",
+      "feature": "::footnote-call content",
+      "find": "FN-MARK",
+      "regex": "Call03\\s*\\[3\\]"
+    },
+    {
+      "type": "found_text",
+      "feature": "::footnote-marker content",
+      "find": "FN-MARK",
+      "regex": "\\[3\\]\\s*Note03"
+    },
+    {
+      "type": "found_color",
+      "feature": "::footnote-call style",
+      "find": "FN-RED",
+      "color": "c80000",
+      "mm": [
+        20,
+        20,
+        80,
+        60
+      ],
+      "share": 0.0001
+    },
+    {
+      "type": "found_text",
+      "feature": "counter-reset: footnote",
+      "find": "FN-RESTART",
+      "regex": "Call05\\s*7"
+    },
+    {
+      "type": "found_color",
+      "feature": "styled text in a note",
+      "find": "FN-RICH",
+      "color": "0050c8",
+      "mm": [
+        20,
+        235,
+        190,
+        280
+      ],
+      "share": 0.001
+    },
+    {
+      "type": "found_color",
+      "feature": "image in a note",
+      "find": "FN-RICH",
+      "color": "008c3c",
+      "mm": [
+        20,
+        235,
+        190,
+        280
+      ],
+      "share": 0.002
+    },
+    {
+      "type": "found_word",
+      "feature": "right-to-left note",
+      "find": "FN-RTL",
+      "regex": "Note07",
+      "mm": [
+        130,
+        235,
+        200,
+        290
+      ]
+    },
+    {
+      "type": "found_word",
+      "feature": "footnote-policy: line",
+      "find": "FN-LINE",
+      "regex": "Note09",
+      "mm": [
+        15,
+        235,
+        200,
+        290
+      ]
+    },
+    {
+      "type": "found_text",
+      "feature": "footnote-display: inline",
+      "find": "FN-INLINE",
+      "regex": "Note10[^\\n]*Note11"
+    },
+    {
+      "type": "found_color",
+      "feature": "@footnote border",
+      "find": "FN-BASIC",
+      "color": "c80000",
+      "mm": [
+        20,
+        235,
+        190,
+        280
+      ],
+      "share": 0.001
+    },
+    {
+      "type": "found_top",
+      "feature": "a section after footnotes starts at the top margin",
+      "find": "FN-AFTER",
+      "mm": [
+        17,
+        24
+      ]
+    }
+  ],
+  "source": "css-footnotes",
+  "pagedjs": true,
+  "lanes": [
+    "chromium"
+  ]
+}

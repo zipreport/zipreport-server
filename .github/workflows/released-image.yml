@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: MIT
+
 name: Released image check
 
 # Checks what users run (the published latest image and the commit it was built from), not the branch.
@@ -62,6 +64,22 @@ jobs:
           stable=$(curl -fsS --retry 3 --max-time 60 https://googlechromelabs.github.io/chrome-for-testing/last-known-good-versions.json | jq -r .channels.Stable.version)
           .github/scripts/check-chrome-version.sh released/pkg/browser/browser.go "$stable"
 
+      # Its OS packages are those of the image checked below, so only the browser and the published tag are checked.
+      - name: zchromium is current
+        id: zchromium
+        continue-on-error: true
+        timeout-minutes: 5
+        env:
+          REV: ${{ steps.release.outputs.rev }}
+        run: |
+          if [ ! -f released/Dockerfile.zchromium ]; then echo "This release has no zchromium image"; exit 0; fi
+          rev=$(docker buildx imagetools inspect "ghcr.io/$GITHUB_REPOSITORY:latest-zchromium" --format '{{json .Image}}' \
+            | jq -r '(."linux/amd64" // .).config.Labels."org.opencontainers.image.revision" // empty')
+          if [ "$rev" != "$REV" ]; then echo "latest-zchromium was built from '$rev', latest from '$REV'"; exit 1; fi
+          echo "Newest zchromium release: $(basename "$(curl -fsSL --retry 3 --max-time 60 -o /dev/null -w '%{url_effective}' https://github.com/zipreport/zchromium/releases/latest)")"
+          stable=$(curl -fsS --retry 3 --max-time 60 https://googlechromelabs.github.io/chrome-for-testing/last-known-good-versions.json | jq -r .channels.Stable.version)
+          .github/scripts/check-chrome-version.sh released/Dockerfile.zchromium "$stable"
+
       - name: Go code has no known vulnerabilities
         id: go
         continue-on-error: true
@@ -94,15 +112,16 @@ jobs:
           TITLE: The released image needs an update
           TAG: ${{ steps.release.outputs.tag }}
           CHROME: ${{ steps.chrome.outcome }}
+          ZCHROMIUM: ${{ steps.zchromium.outcome }}
           GOVULN: ${{ steps.go.outcome }}
           IMAGE: ${{ steps.image.outcome }}
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
         run: |
           issue=$(gh issue list --state open --author 'github-actions[bot]' --limit 200 --json number,title --jq 'map(select(.title == env.TITLE))[0].number // empty')
-          if [ -n "$TAG" ] && [ "$CHROME" = success ] && [ "$GOVULN" = success ] && [ "$IMAGE" = success ]; then
+          if [ -n "$TAG" ] && [ "$CHROME" = success ] && [ "$ZCHROMIUM" = success ] && [ "$GOVULN" = success ] && [ "$IMAGE" = success ]; then
             if [ -n "$issue" ]; then gh issue close "$issue" --comment "All checks pass for $TAG: $RUN_URL"; fi
             exit 0
           fi
-          body="Checks on ${TAG:-unknown}: Chrome $CHROME, Go vulnerabilities $GOVULN, OS packages $IMAGE. A failure means out of date, vulnerable, or that the check could not run; skipped means an earlier step failed. See the log: $RUN_URL"
+          body="Checks on ${TAG:-unknown}: Chrome $CHROME, zchromium $ZCHROMIUM, Go vulnerabilities $GOVULN, OS packages $IMAGE. A failure means out of date, vulnerable, or that the check could not run; skipped means an earlier step failed. See the log: $RUN_URL"
           if [ -n "$issue" ]; then gh issue comment "$issue" --body "$body"; else gh issue create --title "$TITLE" --body "$body"; fi
           exit 1

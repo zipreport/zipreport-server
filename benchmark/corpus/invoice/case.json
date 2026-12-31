@@ -1,0 +1,32 @@
+{
+  "group": "ordinary",
+  "timed": true,
+  "quick": true,
+  "fonts": [
+    "LiberationSans-Regular.ttf",
+    "LiberationSans-Bold.ttf"
+  ],
+  "script": "report.html",
+  "fields": {
+    "page_size": "A4",
+    "margins": "standard"
+  },
+  "text": "expected.txt",
+  "assert": [
+    {
+      "type": "page_count_between",
+      "min": 1,
+      "max": 1
+    },
+    {
+      "type": "text_on_page",
+      "page": 1,
+      "regex": "INV-2026-0042"
+    },
+    {
+      "type": "text_on_page",
+      "page": 1,
+      "regex": "Total due"
+    }
+  ]
+}

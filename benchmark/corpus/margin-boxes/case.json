@@ -1,0 +1,40 @@
+{
+  "group": "paged",
+  "fonts": [
+    "LiberationSans-Regular.ttf",
+    "LiberationSans-Bold.ttf"
+  ],
+  "script": "report.html",
+  "fields": {
+    "page_size": "A4",
+    "margins": "standard"
+  },
+  "text": "expected.txt",
+  "assert": [
+    {
+      "type": "page_count_between",
+      "min": 6,
+      "max": 6
+    },
+    {
+      "type": "text_on_page",
+      "page": 1,
+      "regex": "Page 1 of 6"
+    },
+    {
+      "type": "text_on_page",
+      "page": 4,
+      "regex": "Page 4 of 6"
+    },
+    {
+      "type": "text_on_page",
+      "page": 6,
+      "regex": "Page 6 of 6"
+    },
+    {
+      "type": "header_on_every_page",
+      "from": 1,
+      "regex": "Quarterly Review"
+    }
+  ]
+}

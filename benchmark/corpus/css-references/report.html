@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>css-references</title>
+<style>
+@font-face { font-family: Body; src: url("fonts/LiberationSans-Regular.ttf"); font-weight: normal; }
+@font-face { font-family: Body; src: url("fonts/LiberationSans-Bold.ttf"); font-weight: bold; }
+html { font-family: Body; font-size: 11pt; -webkit-print-color-adjust: exact; print-color-adjust: exact; } body { margin: 0; } p { margin: 0 0 3mm; }
+h1 { font-size: 16pt; margin: 0 0 4mm; }
+@page { size: A4; margin: 25mm; } section { break-before: page; } section:first-child { break-before: auto; }
+a { color: #000; text-decoration: none; } #late::before { content: "Pre-"; } #late::after { content: "-post"; }
+.num::after { content: target-counter(attr(href), page); }
+.pre::before { content: target-counter(attr(href), page); }
+.mix::after { content: " (see page " target-counter(attr(href), page) ")"; }
+.rom::after { content: target-counter(attr(href), page, lower-roman); }
+body { counter-reset: chap; } h1 { counter-increment: chap; } .chap::after { content: target-counter(attr(href), chap); }
+.data::after { content: target-counter(attr(data-ref), page); }
+.tt::after { content: target-text(attr(href)); } .ttc::after { content: target-text(attr(href), content); }
+.ttb::after { content: target-text(attr(href), before); } .tta::after { content: target-text(attr(href), after); } .ttf::after { content: target-text(attr(href), first-letter); }
+.dots::after { content: leader(".") "END"; } .kw::after { content: leader(dotted) "KEND"; }
+</style>
+</head>
+<body>
+<section class="s">
+<h1><span id="early">Early</span></h1>
+<p>RF-ONE The period closed with steady demand across the regions, and the figures below were checked against the ledger before release. </p>
+</section>
+<section class="s">
+<h1>Links</h1>
+<p>RF-LINKS The period closed with steady demand across the regions, and the figures below were checked against the ledger before release. </p>
+<p><a class="num" href="#late">NUM:</a></p>
+<p><a class="pre" href="#late">:PRE</a></p>
+<p><a class="mix" href="#late">MIX:</a></p>
+<p><a class="rom" href="#late">ROM:</a></p>
+<p><a class="chap" href="#late">CHAP:</a></p>
+<p><a class="num" href="#early">BACK:</a></p>
+<p><a class="tt" href="#late">TT:</a></p>
+<p><a class="ttc" href="#late">TTC:</a></p>
+<p><a class="ttb" href="#late">TTB:</a></p>
+<p><a class="tta" href="#late">TTA:</a></p>
+<p><a class="ttf" href="#late">TTF:</a></p>
+<p><span class="data" data-ref="#late">DATA:</span></p>
+<p class="dots">DOTS</p>
+<p class="kw">KDOTS</p>
+</section>
+<section class="s">
+<h1>Middle</h1>
+<p>RF-MID The period closed with steady demand across the regions, and the figures below were checked against the ledger before release. </p>
+<p>The period closed with steady demand across the regions, and the figures below were checked against the ledger before release. The period closed with steady demand across the regions, and the figures below were checked against the ledger before release. The period closed with steady demand across the regions, and the figures below were checked against the ledger before release. </p>
+<p>The period closed with steady demand across the regions, and the figures below were checked against the ledger before release. The period closed with steady demand across the regions, and the figures below were checked against the ledger before release. The period closed with steady demand across the regions, and the figures below were checked against the ledger before release. </p>
+<p>The period closed with steady demand across the regions, and the figures below were checked against the ledger before release. The period closed with steady demand across the regions, and the figures below were checked against the ledger before release. The period closed with steady demand across the regions, and the figures below were checked against the ledger before release. </p>
+<p>The period closed with steady demand across the regions, and the figures below were checked against the ledger before release. The period closed with steady demand across the regions, and the figures below were checked against the ledger before release. The period closed with steady demand across the regions, and the figures below were checked against the ledger before release. </p>
+<p>The period closed with steady demand across the regions, and the figures below were checked against the ledger before release. The period closed with steady demand across the regions, and the figures below were checked against the ledger before release. The period closed with steady demand across the regions, and the figures below were checked against the ledger before release. </p>
+<p>The period closed with steady demand across the regions, and the figures below were checked against the ledger before release. The period closed with steady demand across the regions, and the figures below were checked against the ledger before release. The period closed with steady demand across the regions, and the figures below were checked against the ledger before release. </p>
+<p>The period closed with steady demand across the regions, and the figures below were checked against the ledger before release. The period closed with steady demand across the regions, and the figures below were checked against the ledger before release. The period closed with steady demand across the regions, and the figures below were checked against the ledger before release. </p>
+<p>The period closed with steady demand across the regions, and the figures below were checked against the ledger before release. The period closed with steady demand across the regions, and the figures below were checked against the ledger before release. The period closed with steady demand across the regions, and the figures below were checked against the ledger before release. </p>
+<p>The period closed with steady demand across the regions, and the figures below were checked against the ledger before release. The period closed with steady demand across the regions, and the figures below were checked against the ledger before release. The period closed with steady demand across the regions, and the figures below were checked against the ledger before release. </p>
+<p>The period closed with steady demand across the regions, and the figures below were checked against the ledger before release. The period closed with steady demand across the regions, and the figures below were checked against the ledger before release. The period closed with steady demand across the regions, and the figures below were checked against the ledger before release. </p>
+<p>The period closed with steady demand across the regions, and the figures below were checked against the ledger before release. The period closed with steady demand across the regions, and the figures below were checked against the ledger before release. The period closed with steady demand across the regions, and the figures below were checked against the ledger before release. </p>
+<p>The period closed with steady demand across the regions, and the figures below were checked against the ledger before release. The period closed with steady demand across the regions, and the figures below were checked against the ledger before release. The period closed with steady demand across the regions, and the figures below were checked against the ledger before release. </p>
+<p>The period closed with steady demand across the regions, and the figures below were checked against the ledger before release. The period closed with steady demand across the regions, and the figures below were checked against the ledger before release. The period closed with steady demand across the regions, and the figures below were checked against the ledger before release. </p>
+<p>The period closed with steady demand across the regions, and the figures below were checked against the ledger before release. The period closed with steady demand across the regions, and the figures below were checked against the ledger before release. The period closed with steady demand across the regions, and the figures below were checked against the ledger before release. </p>
+<p>The period closed with steady demand across the regions, and the figures below were checked against the ledger before release. The period closed with steady demand across the regions, and the figures below were checked against the ledger before release. The period closed with steady demand across the regions, and the figures below were checked against the ledger before release. </p>
+<p>The period closed with steady demand across the regions, and the figures below were checked against the ledger before release. The period closed with steady demand across the regions, and the figures below were checked against the ledger before release. The period closed with steady demand across the regions, and the figures below were checked against the ledger before release. </p>
+<p>The period closed with steady demand across the regions, and the figures below were checked against the ledger before release. The period closed with steady demand across the regions, and the figures below were checked against the ledger before release. The period closed with steady demand across the regions, and the figures below were checked against the ledger before release. </p>
+<p>The period closed with steady demand across the regions, and the figures below were checked against the ledger before release. The period closed with steady demand across the regions, and the figures below were checked against the ledger before release. The period closed with steady demand across the regions, and the figures below were checked against the ledger before release. </p>
+<p>The period closed with steady demand across the regions, and the figures below were checked against the ledger before release. The period closed with steady demand across the regions, and the figures below were checked against the ledger before release. The period closed with steady demand across the regions, and the figures below were checked against the ledger before release. </p>
+<p>The period closed with steady demand across the regions, and the figures below were checked against the ledger before release. The period closed with steady demand across the regions, and the figures below were checked against the ledger before release. The period closed with steady demand across the regions, and the figures below were checked against the ledger before release. </p>
+<p>The period closed with steady demand across the regions, and the figures below were checked against the ledger before release. The period closed with steady demand across the regions, and the figures below were checked against the ledger before release. The period closed with steady demand across the regions, and the figures below were checked against the ledger before release. </p>
+<p>The period closed with steady demand across the regions, and the figures below were checked against the ledger before release. The period closed with steady demand across the regions, and the figures below were checked against the ledger before release. The period closed with steady demand across the regions, and the figures below were checked against the ledger before release. </p>
+<p>The period closed with steady demand across the regions, and the figures below were checked against the ledger before release. The period closed with steady demand across the regions, and the figures below were checked against the ledger before release. The period closed with steady demand across the regions, and the figures below were checked against the ledger before release. </p>
+<p>The period closed with steady demand across the regions, and the figures below were checked against the ledger before release. The period closed with steady demand across the regions, and the figures below were checked against the ledger before release. The period closed with steady demand across the regions, and the figures below were checked against the ledger before release. </p>
+<p>The period closed with steady demand across the regions, and the figures below were checked against the ledger before release. The period closed with steady demand across the regions, and the figures below were checked against the ledger before release. The period closed with steady demand across the regions, and the figures below were checked against the ledger before release. </p>
+</section>
+<section>
+<h1 id="late">Lateheading</h1>
+<p>RF-LATE The period closed with steady demand across the regions, and the figures below were checked against the ledger before release. </p>
+</section>
+</body></html>

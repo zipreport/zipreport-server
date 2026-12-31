@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: MIT
+
 package render
 
 import (
@@ -51,6 +53,7 @@ type Job struct {
 	JsTimeoutS        int
 	UseJSEvent        bool
 	IgnoreSSLErrors   bool
+	CSSPageSize       bool // the document's @page size and margins win over PageSize and the margins
 
 	// Ctx is the caller's context (the HTTP request); cancelling it cancels the job. nil means Background.
 	Ctx context.Context `json:"-"`
@@ -95,6 +98,7 @@ func NewRenderJob(z *zpt.ZptReader, id uuid.UUID) *Job {
 		JsTimeoutS:        JobDefaultJsTimeout,
 		UseJSEvent:        false,
 		IgnoreSSLErrors:   false,
+		CSSPageSize:       false,
 	}
 }
 
@@ -115,7 +119,7 @@ func (r *Job) ToPDFOptions() *proto.PagePrintToPDF {
 		PageRanges:          "",
 		HeaderTemplate:      "",
 		FooterTemplate:      "",
-		PreferCSSPageSize:   false,
+		PreferCSSPageSize:   r.CSSPageSize,
 		TransferMode:        proto.PagePrintToPDFTransferModeReturnAsStream,
 	}
 }

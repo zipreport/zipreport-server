@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: MIT
+
 package internal
 
 import (
@@ -7,6 +9,8 @@ import (
 	"net"
 	"net/netip"
 	"os"
+	"os/exec"
+	"path/filepath"
 	"slices"
 	"strconv"
 	"strings"
@@ -62,6 +66,7 @@ type ZipReportConfig struct {
 	BaseHttpPort         int                 `json:"baseHttpPort"`  // Internal HTTP server base port
 	EgressAllow          []string            `json:"egressAllow"`   // CIDRs or exact host:port a rendered page may reach beyond public addresses
 	UpstreamProxy        UpstreamProxyConfig `json:"upstreamProxy"`
+	BrowserPath          string              `json:"browserPath"` // Browser to run instead of the pinned Chrome; ZIPREPORT_BROWSER overrides it
 }
 
 // UpstreamProxyConfig chains the per-job egress proxy to an operator's proxy. An empty URL disables chaining.
@@ -89,6 +94,7 @@ func NewZipReportConfig() *ZipReportConfig {
 		BaseHttpPort:         render.DefaultBasePort,
 		EgressAllow:          []string{},
 		UpstreamProxy:        UpstreamProxyConfig{URL: "", Resolve: "local", NoProxy: []string{}, AuthProbe: ""},
+		BrowserPath:          "",
 	}
 }
 
@@ -111,6 +117,14 @@ func (c *ZipReportConfig) Validate() error {
 	}
 	if c.BaseHttpPort+c.Concurrency-1 > 65535 {
 		return errors.New("baseHttpPort + concurrency - 1 must not exceed 65535")
+	}
+	if p := c.BrowserPath; p != "" {
+		if !filepath.IsAbs(p) {
+			return errors.New("zipReport.browserPath must be an absolute path")
+		}
+		if _, err := exec.LookPath(p); err != nil {
+			return fmt.Errorf("zipReport.browserPath: %w", err)
+		}
 	}
 	for i, s := range c.EgressAllow {
 		if _, err := egress.ParseRule(s); err != nil {
@@ -249,6 +263,7 @@ func (c *Config) Validate() error {
 // Supported variables:
 //   - ZIPREPORT_API_KEY: overrides apiServer.authTokenSecret
 //   - ZIPREPORT_UPSTREAM_PROXY: overrides zipReport.upstreamProxy.url
+//   - ZIPREPORT_BROWSER: overrides zipReport.browserPath
 //
 // HTTP_PROXY, HTTPS_PROXY and NO_PROXY are deliberately ignored.
 func (c *Config) ApplyEnvOverrides() {
@@ -257,6 +272,9 @@ func (c *Config) ApplyEnvOverrides() {
 	}
 	if up := os.Getenv("ZIPREPORT_UPSTREAM_PROXY"); up != "" && c.ZipReport != nil {
 		c.ZipReport.UpstreamProxy.URL = up
+	}
+	if bin := os.Getenv("ZIPREPORT_BROWSER"); bin != "" && c.ZipReport != nil {
+		c.ZipReport.BrowserPath = bin
 	}
 }
 

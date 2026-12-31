@@ -1,0 +1,11 @@
+Invoice INV-2026-0042
+Northwind Example Ltd, 1 Harbour Road
+Billed to: Contoso Sample SA, 22 Orchard Lane
+Item 01
+Item 02
+Item 03
+Item 04
+Item 05
+Item 06
+Total due: 2319.00 EUR
+Payment within 30 days of the invoice date.

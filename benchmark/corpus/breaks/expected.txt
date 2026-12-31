@@ -1,0 +1,18 @@
+Alpha opening
+Bravo section
+Charlie filler
+Delta block
+Echo spacer
+Orphan line 1
+Orphan line 2
+Orphan line 3
+Orphan line 4
+Orphan line 5
+Orphan line 6
+Foxtrot spacer
+Widow line 1
+Widow line 2
+Widow line 3
+Widow line 4
+Widow line 5
+Widow line 6

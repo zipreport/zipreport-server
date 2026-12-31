@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: MIT
+
 // buildRenderJob is unexported; asserting its parsed values needs package access.
 package apiserver
 
@@ -101,6 +103,11 @@ func TestBuildRenderJob_LandscapeParsing(t *testing.T) {
 	t.Run("absent", func(t *testing.T) {
 		assert.False(t, parseJob(t, nil).Landscape)
 	})
+}
+
+func TestBuildRenderJob_CSSPageSize(t *testing.T) {
+	assert.False(t, parseJob(t, nil).CSSPageSize)
+	assert.True(t, parseJob(t, map[string]string{ParamCSSPageSize: "true"}).CSSPageSize)
 }
 
 func TestBuildRenderJob_RejectsNonFiniteMargins(t *testing.T) {

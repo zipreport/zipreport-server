@@ -1,7 +1,7 @@
 # AGENTS.md
 
 How ZipReport Server works, for LLMs and coding agents that change this repository or integrate with it.
-`CLAUDE.md` has the package map and the list of test files; `README.md` is the user manual.
+`CLAUDE.md` has the package map and the list of test files; `README.md` and `docs/` are the user manual.
 
 ## What it is
 
@@ -18,13 +18,14 @@ curl -X POST http://localhost:6543/v2/render \
 ```
 
 - `report`, `page_size` and `margins` are mandatory. The HTML entry file defaults to `report.html`; set another with
-  `script`. All fields, defaults and limits are in the README under "Available endpoints".
+  `script`. All fields, defaults and limits are in `docs/api.md`.
 - Success is 200 with `Content-Type: application/pdf`. Errors: 400 (invalid field or archive), 401 (missing or wrong
   key), 413 (body over 128 MiB), 500 (the render failed or timed out). 400, 413 and 500 return `{"error": "..."}` with a
   generic message; the cause is only in the server log. Send a UUID in `X-Request-ID` to find it there.
 - Pages with dynamic content: send `js_event=true` and have the top-level page call `console.log("zpt-view-ready")` when
   it is done. A signal from a cross-site iframe is not seen. If the signal never comes, the PDF is printed anyway after
   `timeout_js`.
+- `css_page_size=true` makes the document's `@page` size and margins win over `page_size` and `margins`.
 - Pages can load public URLs, but not private or local ones, unless the operator allows them in `zipReport.egressAllow`.
 
 ## Life of a render job
@@ -48,6 +49,9 @@ Chrome runs in one of two modes, chosen by `needsNoSandbox()`:
 | Dedicated | everywhere else | its own sandboxed Chrome process |
 
 Code that closes, replaces or counts browsers must be right in both.
+
+The browser is the pinned Chrome unless `zipReport.browserPath` (or `ZIPREPORT_BROWSER`) names another one, such as
+zchromium, which prints more of CSS paged media. The pin of the zchromium image is in `Dockerfile.zchromium`.
 
 ## Rules that must keep holding
 
@@ -94,9 +98,14 @@ When you change something, also update:
 | Change | Also update |
 |---|---|
 | A config option | `internal/config.go`, `config/config.complete.json`, `docs/configuration.md` |
-| An API field or limit | the README's endpoint table, `internal/apiserver/render_job_test.go` |
+| An API field or limit | the table in `docs/api.md`, `internal/apiserver/render_job_test.go` |
 | The Chrome version | `Version` and every hash in `checksums` (`pkg/browser/browser.go`), `test/browser_test.go` |
+| A dependency, the Go version or the Chrome version | `SBOM.md`, with `make sbom` |
+| The zchromium version | `make update-zchromium`, `make sbom`, then run `make test-zchromium` |
 | Behaviour users notice | `CHANGELOG.md` under `[Unreleased]`; `docs/migration-guide.md` if they must act |
+
+New source, script, build and workflow files start with an `SPDX-License-Identifier: MIT` comment (after the `#!` line, if
+any).
 
 Commit messages follow `type(scope): summary`, for example `fix(render): replace dead pooled browsers`. Work goes to
 `development` and reaches `master` through a pull request.
@@ -104,6 +113,7 @@ Commit messages follow `type(scope): summary`, for example `fix(render): replace
 ## Releasing
 
 A `v*` tag publishes: CI, then the SBOMs, then the Docker image (scanned, and tried with a real render), then the GitHub
-release. Before tagging, set `Version` in `cmd/zipreport-server/main.go`, give the changelog section its version, and bump
-the `wolfi-base` digest in both Dockerfiles. Details are in `.github/workflows/README.md`. Agents must not tag, push or
-publish unless the user asks.
+release. Before tagging, set `Version` in `cmd/zipreport-server/main.go`, give the changelog section its version, bump the
+`wolfi-base` digest in both Dockerfiles, and run `make update-zchromium` and `make sbom`. The release also publishes an
+image with zchromium. Details are in `.github/workflows/README.md`. Agents must not tag, push or publish unless the user
+asks.

@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>css-page-geometry</title>
+<style>
+@font-face { font-family: Body; src: url("fonts/LiberationSans-Regular.ttf"); font-weight: normal; }
+@font-face { font-family: Body; src: url("fonts/LiberationSans-Bold.ttf"); font-weight: bold; }
+html { font-family: Body; font-size: 11pt; -webkit-print-color-adjust: exact; print-color-adjust: exact; } body { margin: 0; } p { margin: 0 0 3mm; }
+h1 { font-size: 16pt; margin: 0 0 4mm; }
+section { break-before: page; } section:first-of-type { break-before: auto; }
+@page { size: A4; margin: 25mm; } @page :first { margin-top: 60mm; } @page :left { margin-left: 40mm; }
+@page small { size: 120mm 160mm; } @page wide { size: A4 landscape; } @page inset { margin-left: 70mm; } @page turned { page-orientation: rotate-left; }
+.small { page: small; } .wide { page: wide; } .inset { page: inset; } .turned { page: turned; }
+</style>
+</head>
+<body>
+<section class="s">
+<h1>First</h1>
+<p>GM-FIRST The period closed with steady demand across the regions, and the figures below were checked against the ledger before release. </p>
+</section>
+<section class="s">
+<h1>Second</h1>
+<p>GM-SECOND The period closed with steady demand across the regions, and the figures below were checked against the ledger before release. </p>
+</section>
+<section class="s">
+<h1>Third</h1>
+<p>GM-THIRD The period closed with steady demand across the regions, and the figures below were checked against the ledger before release. </p>
+</section>
+<section class="inset">
+<h1>Inset</h1>
+<p>GM-INSET The period closed with steady demand across the regions, and the figures below were checked against the ledger before release. </p>
+</section>
+<section class="wide">
+<h1>Wide</h1>
+<p>GM-WIDE The period closed with steady demand across the regions, and the figures below were checked against the ledger before release. </p>
+</section>
+<section class="small">
+<h1>Small</h1>
+<p>GM-SMALL The period closed with steady demand across the regions, and the figures below were checked against the ledger before release. </p>
+</section>
+<section class="turned">
+<h1>Turned</h1>
+<p>GM-TURNED The period closed with steady demand across the regions, and the figures below were checked against the ledger before release. </p>
+</section>
+</body></html>

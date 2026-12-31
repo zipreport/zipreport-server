@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: MIT
+
 package test
 
 import (
@@ -482,4 +484,24 @@ func TestConfig_NullApiServerWithEnvKey(t *testing.T) {
 	t.Setenv("ZIPREPORT_API_KEY", strongSecret)
 	require.NotPanics(t, cfg.ApplyEnvOverrides)
 	assert.EqualError(t, cfg.Validate(), "apiServer is required")
+}
+
+func TestConfig_BrowserPath(t *testing.T) {
+	dir := t.TempDir()
+	bin := filepath.Join(dir, "headless_shell")
+	require.NoError(t, os.WriteFile(bin, []byte("#!/bin/sh\n"), 0o755))
+	plain := filepath.Join(dir, "plain")
+	require.NoError(t, os.WriteFile(plain, nil, 0o644))
+	for path, ok := range map[string]bool{"": true, bin: true, plain: false, dir: false,
+		filepath.Join(dir, "missing"): false, "headless_shell": false} {
+		cfg := configWithSecret(strongSecret)
+		cfg.ZipReport.BrowserPath = path
+		assert.Equal(t, ok, cfg.Validate() == nil, "browserPath %q", path)
+	}
+
+	cfg := configWithSecret(strongSecret)
+	cfg.ZipReport.BrowserPath = "/from/file"
+	t.Setenv("ZIPREPORT_BROWSER", bin)
+	cfg.ApplyEnvOverrides()
+	assert.Equal(t, bin, cfg.ZipReport.BrowserPath)
 }

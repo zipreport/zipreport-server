@@ -1,0 +1,7 @@
+Sales by region
+North
+South
+East
+West
+Central
+Drawn by script from five values.

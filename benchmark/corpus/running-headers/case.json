@@ -1,0 +1,30 @@
+{
+  "group": "paged",
+  "fonts": [
+    "LiberationSans-Regular.ttf",
+    "LiberationSans-Bold.ttf"
+  ],
+  "script": "report.html",
+  "fields": {
+    "page_size": "A4",
+    "margins": "standard"
+  },
+  "text": "expected.txt",
+  "assert": [
+    {
+      "type": "page_count_between",
+      "min": 6,
+      "max": 9
+    },
+    {
+      "type": "text_on_page",
+      "page": 2,
+      "regex": "Chapter 1 Orchard"
+    },
+    {
+      "type": "header_on_every_page",
+      "from": 1,
+      "regex": "Chapter [123] (Orchard|Harbour|Meadow)"
+    }
+  ]
+}

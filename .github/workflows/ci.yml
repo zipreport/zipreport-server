@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: MIT
+
 name: CI
 
 on:
@@ -315,10 +317,29 @@ jobs:
         timeout-minutes: 20
         run: make test-upstream UPSTREAM_BUILD=
 
+  test-zchromium:
+    name: Test (zchromium)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Full suite with zchromium in place of the pinned Chrome
+        run: make test-zchromium
+
+      - name: Build the zchromium image and render a PDF with it
+        run: |
+          make docker-zchromium VERSION=ci
+          .github/scripts/render-check.sh zipreport-server:ci
+          .github/scripts/render-check.sh zipreport-server:ci-zchromium zchromium
+
   ci-success:
     name: CI Success
     runs-on: ubuntu-24.04
-    needs: [ test, test-dedicated, test-upstream, lint, build, govulncheck, build-docker, e2e-docker ]
+    needs: [ test, test-dedicated, test-upstream, test-zchromium, lint, build, govulncheck, build-docker, e2e-docker ]
     if: always()
     steps:
       - name: Verify all jobs passed

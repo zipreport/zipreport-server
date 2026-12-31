@@ -1,0 +1,117 @@
+{
+  "group": "paged",
+  "css_sizes": true,
+  "note": "Pages of one document with different sizes, margins and orientation.",
+  "fonts": [
+    "LiberationSans-Regular.ttf",
+    "LiberationSans-Bold.ttf"
+  ],
+  "script": "report.html",
+  "fields": {
+    "page_size": "A4",
+    "margins": "standard",
+    "css_page_size": "true"
+  },
+  "text": "expected.txt",
+  "assert": [
+    {
+      "type": "all",
+      "feature": ":first margin",
+      "all": [
+        {
+          "type": "found_word",
+          "feature": "",
+          "find": "GM-FIRST",
+          "regex": "^First$",
+          "mm": [
+            24,
+            58,
+            60,
+            72
+          ]
+        },
+        {
+          "type": "found_word",
+          "feature": "",
+          "find": "GM-THIRD",
+          "regex": "^Third$",
+          "mm": [
+            24,
+            23,
+            60,
+            36
+          ]
+        }
+      ]
+    },
+    {
+      "type": "all",
+      "feature": ":left margin",
+      "all": [
+        {
+          "type": "found_word",
+          "feature": "",
+          "find": "GM-SECOND",
+          "regex": "^GM-SECOND$",
+          "mm": [
+            39,
+            24,
+            80,
+            50
+          ]
+        },
+        {
+          "type": "found_word",
+          "feature": "",
+          "find": "GM-THIRD",
+          "regex": "^GM-THIRD$",
+          "mm": [
+            24,
+            24,
+            60,
+            50
+          ]
+        }
+      ]
+    },
+    {
+      "type": "found_word",
+      "feature": "named page: own margin",
+      "find": "GM-INSET",
+      "regex": "^GM-INSET$",
+      "mm": [
+        70,
+        24,
+        110,
+        50
+      ]
+    },
+    {
+      "type": "found_size",
+      "feature": "named page: landscape",
+      "find": "GM-WIDE",
+      "mm": [
+        297,
+        210
+      ]
+    },
+    {
+      "type": "found_size",
+      "feature": "named page: own size in mm",
+      "find": "GM-SMALL",
+      "mm": [
+        120,
+        160
+      ]
+    },
+    {
+      "type": "found_size",
+      "feature": "page-orientation",
+      "find": "GM-TURNED",
+      "mm": [
+        297,
+        210
+      ]
+    }
+  ]
+}

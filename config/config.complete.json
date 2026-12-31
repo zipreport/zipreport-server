@@ -53,7 +53,8 @@
       "resolve": "local",
       "noProxy": [],
       "authProbe": ""
-    }
+    },
+    "browserPath": ""
   },
   "log": {
     "level": "info",

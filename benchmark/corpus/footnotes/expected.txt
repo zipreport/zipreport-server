@@ -1,0 +1,9 @@
+Opening of part alpha
+Closing line of part alpha.
+Footnote alpha: source of the figure.
+Opening of part beta
+Closing line of part beta.
+Footnote beta: source of the figure.
+Opening of part gamma
+Closing line of part gamma.
+Footnote gamma: source of the figure.

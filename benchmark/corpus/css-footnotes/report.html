@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>css-footnotes</title>
+<style>
+@font-face { font-family: Body; src: url("fonts/LiberationSans-Regular.ttf"); font-weight: normal; }
+@font-face { font-family: Body; src: url("fonts/LiberationSans-Bold.ttf"); font-weight: bold; }
+html { font-family: Body; font-size: 11pt; -webkit-print-color-adjust: exact; print-color-adjust: exact; } body { margin: 0; } p { margin: 0 0 3mm; }
+h1 { font-size: 16pt; margin: 0 0 4mm; }
+@page { size: A4; margin: 20mm 20mm 30mm; @footnote { border-top: 1mm solid #c80000; } }
+section { break-before: page; } section:first-child { break-before: auto; }
+.fn { float: footnote; font-size: 8pt; }
+.mark::footnote-marker { content: "[" counter(footnote) "] "; } .mark::footnote-call { content: "[" counter(footnote) "]"; }
+.red::footnote-call { color: #c80000; font-size: 16pt; }
+.restart { counter-reset: footnote 6; }
+.line { footnote-policy: line; } .inline { footnote-display: inline; }
+</style>
+</head>
+<body>
+<section class="s">
+<h1>Basic</h1>
+<p>FN-BASIC The period closed with steady demand across the regions, and the figures below were checked against the ledger before release. </p>
+<p>Call01<span class="fn ">Note01 source</span> The period closed with steady demand across the regions, and the figures below were checked against the ledger before release. </p>
+<p>Call02<span class="fn ">Note02 source</span> The period closed with steady demand across the regions, and the figures below were checked against the ledger before release. </p>
+</section>
+<section class="s">
+<h1>Markers</h1>
+<p>FN-MARK The period closed with steady demand across the regions, and the figures below were checked against the ledger before release. </p>
+<p>Call03<span class="fn mark">Note03 source</span> The period closed with steady demand across the regions, and the figures below were checked against the ledger before release. </p>
+</section>
+<section class="s">
+<h1>Styled call</h1>
+<p>FN-RED The period closed with steady demand across the regions, and the figures below were checked against the ledger before release. </p>
+<p>Call04<span class="fn red">Note04 source</span> The period closed with steady demand across the regions, and the figures below were checked against the ledger before release. </p>
+</section>
+<section class="restart">
+<h1>Restart</h1>
+<p>FN-RESTART The period closed with steady demand across the regions, and the figures below were checked against the ledger before release. </p>
+<p>Call05<span class="fn ">Note05 source</span> The period closed with steady demand across the regions, and the figures below were checked against the ledger before release. </p>
+</section>
+<section class="s">
+<h1>Rich note</h1>
+<p>FN-RICH The period closed with steady demand across the regions, and the figures below were checked against the ledger before release. </p>
+<p>Call06<span class="fn ">Note06 <b style="color:#0050c8">Boldbold bold bold</b> <img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='20'%3E%3Crect width='40' height='20' fill='%23008c3c'/%3E%3C/svg%3E" alt="" width="40" height="12"> end</span> The period closed with steady demand across the regions, and the figures below were checked against the ledger before release. </p>
+</section>
+<section class="s">
+<h1>Right to left</h1>
+<p>FN-RTL The period closed with steady demand across the regions, and the figures below were checked against the ledger before release. </p>
+<p>Call07<span class="fn" dir="rtl">מקור Note07</span></p>
+</section>
+<section class="s">
+<h1>Line policy</h1>
+<p>FN-LINE The period closed with steady demand across the regions, and the figures below were checked against the ledger before release. </p>
+<p>Call09<span class="fn line">Note09 source</span> The period closed with steady demand across the regions, and the figures below were checked against the ledger before release. </p>
+</section>
+<section class="s">
+<h1>Inline notes</h1>
+<p>FN-INLINE The period closed with steady demand across the regions, and the figures below were checked against the ledger before release. </p>
+<p>Call10<span class="fn inline">Note10 short</span> The period closed with steady demand across the regions, and the figures below were checked against the ledger before release. </p>
+<p>Call11<span class="fn inline">Note11 short</span> The period closed with steady demand across the regions, and the figures below were checked against the ledger before release. </p>
+</section>
+<section class="s">
+<h1>Near the page end</h1>
+<p>FN-NEAR The period closed with steady demand across the regions, and the figures below were checked against the ledger before release. </p>
+<div style="height:199mm"></div>
+<p>Call12<span class="fn ">Note12 source</span> The period closed with steady demand across the regions, and the figures below were checked against the ledger before release. </p>
+<p>The period closed with steady demand across the regions, and the figures below were checked against the ledger before release. The period closed with steady demand across the regions, and the figures below were checked against the ledger before release. The period closed with steady demand across the regions, and the figures below were checked against the ledger before release. The period closed with steady demand across the regions, and the figures below were checked against the ledger before release. The period closed with steady demand across the regions, and the figures below were checked against the ledger before release. The period closed with steady demand across the regions, and the figures below were checked against the ledger before release. The period closed with steady demand across the regions, and the figures below were checked against the ledger before release. The period closed with steady demand across the regions, and the figures below were checked against the ledger before release. </p>
+</section>
+<section class="s">
+<h1>After</h1>
+<p>FN-AFTER The period closed with steady demand across the regions, and the figures below were checked against the ledger before release. </p>
+</section>
+</body></html>

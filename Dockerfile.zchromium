@@ -1,0 +1,28 @@
+# SPDX-License-Identifier: MIT
+
+# zipreport-server with zchromium in place of the pinned Chrome (linux/amd64 only); see docs/docker.md.
+ARG BASE=zipreport-server:local
+
+# The published build. `make update-zchromium` moves the pin to the newest release.
+# `make docker-zchromium ZCHROMIUM=<archive>` replaces this stage with a local archive.
+FROM scratch AS archive
+ADD --checksum=sha256:c7dc2581220cefec82c83ebe995394258166b9f262ab1f94248c0c9f851b45de \
+    https://github.com/zipreport/zchromium/releases/download/159.0.8154.112-1/zchromium-159.0.8154.112-linux-x64.tar.gz \
+    /zchromium.tar.gz
+
+FROM ${BASE} AS unpacked
+USER root
+RUN --mount=from=archive,target=/archive \
+    mkdir -p /opt/zchromium && \
+    tar xzf /archive/zchromium.tar.gz -C /opt/zchromium --strip-components=1 --no-same-owner && \
+    /opt/zchromium/headless_shell --version
+
+# `make test-zchromium`: on the test image (BASE), the tests find zchromium where they expect the pinned Chrome
+FROM unpacked AS test
+RUN chrome=$(ls /root/.cache/rod/browser/chrome-*/chrome) && \
+    printf '#!/bin/sh\nexec /opt/zchromium/headless_shell "$@"\n' > /tmp/chrome && chmod 755 /tmp/chrome && \
+    mv /tmp/chrome "$chrome"
+
+FROM unpacked
+ENV ZIPREPORT_BROWSER=/opt/zchromium/headless_shell
+USER zipreport

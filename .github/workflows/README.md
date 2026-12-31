@@ -11,6 +11,7 @@ pushed or released if any of these fails.
 
 Before tagging, bump the `wolfi-base` digest in `Dockerfile` and `Dockerfile.test` to the current one: fixes for
 packages in the base image arrive only that way, and the release scan fails on fixed HIGH and CRITICAL ones.
+Run `make update-zchromium` too; if it moves the pin, run `make sbom` and `make test-zchromium`.
 
 ### Creating the release in the GitHub UI
 
@@ -40,7 +41,9 @@ Runs on every push and pull request to `development`, `main`, and `master` branc
 7. **test-dedicated** - Runs a subset of the render tests with one sandboxed Chrome per pool slot, the mode
    used outside containers
 8. **test-upstream** - Runs the upstream proxy tests against a real Squid (`make test-upstream`)
-9. **CI Success** - Aggregates the jobs above; this is the check to require in branch protection
+9. **test-zchromium** - Runs the full suite with zchromium in place of the pinned Chrome (`make test-zchromium`), then
+   builds the zchromium image and renders a PDF with it
+10. **CI Success** - Aggregates the jobs above; this is the check to require in branch protection
 
 ### pr.yml - Pull Request
 
@@ -73,11 +76,14 @@ Builds, scans and publishes Docker images to GitHub Container Registry (ghcr.io)
 2. Scans it with Trivy; the build fails on fixed HIGH or CRITICAL OS vulnerabilities (unfixed ones are ignored,
    `limit-severities-for-sarif: true` keeps the threshold at HIGH)
 3. Uploads the Trivy SARIF results to the GitHub Security tab (does not block publication if the upload itself fails)
-4. Render check: starts the scanned image and renders a PDF with it
+4. Render checks: starts the scanned image, and an image with zchromium built on top of it, and renders a PDF with each
+   (`.github/scripts/render-check.sh`)
 5. Builds and pushes the multi-platform image (`linux/amd64`, `linux/arm64`) with SBOM and provenance attestations.
-   This step runs only if the scan and the render check passed. arm64 uses the same Dockerfile, but its packages are
+   This step runs only if the scan and the render checks passed. arm64 uses the same Dockerfile, but its packages are
    installed in the push build and are not scanned.
-6. Generates image-based SBOMs (CycloneDX and SPDX, `bom-cyclonedx.json` and `bom-spdx.json`) from the pushed image
+6. Builds and pushes the zchromium image (`linux/amd64` only) on top of the image that step 5 pushed, with the same
+   attestations. It adds no OS packages, so the scan of step 2 covers it.
+7. Generates image-based SBOMs (CycloneDX and SPDX, `bom-cyclonedx.json` and `bom-spdx.json`) from the pushed image
    and uploads them as the `sbom-docker-<commit-sha>` artifact (retained for 90 days)
 
 **Image Tags:**
@@ -86,6 +92,7 @@ Builds, scans and publishes Docker images to GitHub Container Registry (ghcr.io)
 - `<version>` - Release version (e.g., `2.3.0` from `v2.3.0` tag)
 - `<major>.<minor>` - Latest patch version (e.g., `2.3`)
 - `<major>` - Latest minor version (e.g., `2`)
+- The same tags with `-zchromium` (`latest-zchromium`, `<version>-zchromium`, ...) - The image with zchromium
 
 **Triggers:**
 - Called by `release.yml` for `v*` tags (tagged with version number); branch pushes, schedules and manual runs do not
@@ -113,8 +120,8 @@ two secrets are exposed only to that step's environment. `DTRACK_HOST` must star
 Runs weekly and on manual dispatch. It checks the published `latest` image and the commit it was built from, not the
 branch. Permissions: `contents: read`, `issues: write`, set on the job.
 
-**Checks:** the pinned Chrome is less than two major versions behind Stable, `govulncheck` finds nothing in the Go code,
-and Trivy finds no fixed HIGH or CRITICAL OS vulnerability in the image. A failed check, or one that cannot run, opens
+**Checks:** the pinned Chrome and the pinned zchromium are less than two major versions behind Chrome Stable,
+`latest-zchromium` was built from the same commit as `latest`, `govulncheck` finds nothing in the Go code, and Trivy finds no fixed HIGH or CRITICAL OS vulnerability in the image. A failed check, or one that cannot run, opens
 one issue; later failures comment on it, and it is closed automatically once all checks pass. Only the amd64 image is
 scanned.
 
@@ -183,6 +190,9 @@ It is also run weekly on the released commit: see [released-image.yml](#released
    - ISO/IEC 5962:2021 standard format
    - Generated using Anchore Syft (`sbom-spdx.json` for source, `bom-spdx.json` for the image)
 
+`SBOM.md` in the repository root is a readable list of the shipped components. `make sbom` writes it (needs `jq`); run it
+after a dependency, Go, Chrome or zchromium update and before each release.
+
 ### Source vs Image SBOMs
 
 - **Source SBOMs** cover Go module dependencies
@@ -201,7 +211,7 @@ It is also run weekly on the released commit: see [released-image.yml](#released
 - Download the `sbom-source-<sha>` artifact
 
 **From Docker Images:**
-- Docker images include embedded SBOM and provenance attestations
+- Docker images include embedded SBOM and provenance attestations. The zchromium image has its SBOM only there
 - Inspect with: `docker buildx imagetools inspect ghcr.io/<owner>/<repo>:tag --format "{{ json .SBOM }}"`
 - Verify provenance with: `docker buildx imagetools inspect ghcr.io/<owner>/<repo>:tag --format "{{ json .Provenance }}"`
 

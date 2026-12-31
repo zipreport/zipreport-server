@@ -1,0 +1,26 @@
+{
+  "group": "ordinary",
+  "timed": true,
+  "generate": "images",
+  "fonts": [
+    "LiberationSans-Regular.ttf",
+    "LiberationSans-Bold.ttf"
+  ],
+  "script": "report.html",
+  "fields": {
+    "page_size": "A4",
+    "margins": "standard"
+  },
+  "assert": [
+    {
+      "type": "page_count_between",
+      "min": 10,
+      "max": 14
+    },
+    {
+      "type": "text_on_page",
+      "page": 1,
+      "regex": "Figure 01"
+    }
+  ]
+}

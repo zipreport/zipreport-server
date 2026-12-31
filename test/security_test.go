@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: MIT
+
 package test
 
 import (
@@ -366,4 +368,26 @@ func TestZptServer_Streaming(t *testing.T) {
 		assert.Equal(t, 16<<20, rec.total)
 		assert.LessOrEqual(t, rec.max, 64<<10)
 	})
+}
+
+// TestZptServer_IndexError checks that only the first response, the one for the report page, decides.
+func TestZptServer_IndexError(t *testing.T) {
+	for _, tc := range []struct {
+		paths []string
+		fails bool
+	}{
+		{nil, false},
+		{[]string{"/test.html", "/missing.png"}, false},
+		{[]string{"/missing.html", "/test.html"}, true},
+	} {
+		reader, err := zpt.NewZptReaderFromFile("fixtures/test.zpt")
+		require.NoError(t, err)
+		server := zpt.NewZptServer(reader, 29000, log.New("test-security"))
+		for _, p := range tc.paths {
+			req := httptest.NewRequest(http.MethodGet, p, nil)
+			req.Host = server.Server.Addr
+			server.ServeHTTP(httptest.NewRecorder(), req)
+		}
+		assert.Equal(t, tc.fails, server.IndexError() != nil, "%v", tc.paths)
+	}
 }

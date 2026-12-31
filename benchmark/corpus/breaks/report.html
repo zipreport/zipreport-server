@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<style>
+@font-face { font-family: Body; src: url("fonts/LiberationSans-Regular.ttf"); font-weight: normal; }
+@font-face { font-family: Body; src: url("fonts/LiberationSans-Bold.ttf"); font-weight: bold; }
+body { font-family: Body; font-size: 11pt; margin: 0; }
+p, div { margin: 0; line-height: 10mm; }
+.page { break-before: page; }
+.tall { height: 200mm; }
+.avoid { break-inside: avoid; height: 120mm; }
+.lines { orphans: 3; widows: 3; }
+</style>
+</head>
+<body>
+<div>Alpha opening</div>
+<div class="page">Bravo section</div>
+<div class="tall">Charlie filler</div>
+<div class="avoid">Delta block</div>
+<div class="page" style="height: 272mm">Echo spacer</div>
+<p class="lines">Orphan line 1<br>Orphan line 2<br>Orphan line 3<br>Orphan line 4<br>Orphan line 5<br>Orphan line 6</p>
+<div class="page" style="height: 247mm">Foxtrot spacer</div>
+<p class="lines">Widow line 1<br>Widow line 2<br>Widow line 3<br>Widow line 4<br>Widow line 5<br>Widow line 6</p>
+</body></html>

@@ -1,0 +1,11 @@
+Contents
+Introduction
+Methods
+Results
+Discussion
+Appendix
+Introduction paragraph 08.
+Methods paragraph 20.
+Results paragraph 30.
+Discussion paragraph 08.
+Appendix paragraph 18.
