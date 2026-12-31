@@ -15,7 +15,7 @@ import (
 const ProductName = "ZipReport Server"
 
 // Version is set at build time via -ldflags "-X main.Version=..."
-var Version = "3.1.1"
+var Version = "3.2.0"
 
 // command-line args
 var cliArgs = &internal.CliArgs{

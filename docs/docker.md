@@ -17,11 +17,11 @@ Both variants are functionally identical.
 
 ```shell
 # Build locally
-docker build . --tag zipreport-server:3.1.1
+docker build . --tag zipreport-server:3.2.0
 
 # Run with API key from the exported variable (uses default config, HTTP only, no TLS)
 export ZIPREPORT_API_KEY="$(openssl rand -hex 32)"
-docker run -p 6543:6543 -e ZIPREPORT_API_KEY zipreport-server:3.1.1
+docker run -p 6543:6543 -e ZIPREPORT_API_KEY zipreport-server:3.2.0
 ```
 
 ## Production Deployment with Custom Configuration
@@ -54,7 +54,7 @@ Then run with your configuration. The mounted directory replaces the image's bun
 # Mount your configuration directory
 docker run -p 6543:6543 \
   -v $(pwd)/config:/app/config \
-  zipreport-server:3.1.1
+  zipreport-server:3.2.0
 ```
 
 ## With TLS/HTTPS
@@ -71,7 +71,7 @@ The container runs as the unprivileged `zipreport` user, which cannot read a key
 user (`generate_certs.sh` creates it with mode 0600). Give that user ownership of the key:
 
 ```shell
-sudo chown "$(docker run --rm --entrypoint id zipreport-server:3.1.1 -u)" config/ssl/server.key
+sudo chown "$(docker run --rm --entrypoint id zipreport-server:3.2.0 -u)" config/ssl/server.key
 ```
 
 Update `config.json` to enable TLS:
@@ -92,7 +92,7 @@ Run with TLS:
 ```shell
 docker run -p 6543:6543 \
   -v $(pwd)/config:/app/config \
-  zipreport-server:3.1.1
+  zipreport-server:3.2.0
 ```
 
 Clients then use `https://`; with the self-signed certificate, curl needs `-k` (or `--cacert` with a certificate whose
@@ -112,7 +112,7 @@ curl -k -X POST https://localhost:6543/v2/render \
 docker pull ghcr.io/zipreport/zipreport-server:latest
 
 # Or specific version
-docker pull ghcr.io/zipreport/zipreport-server:3.1.1
+docker pull ghcr.io/zipreport/zipreport-server:3.2.0
 
 # With zchromium instead of Chrome (amd64 only), see below
 docker pull ghcr.io/zipreport/zipreport-server:latest-zchromium
@@ -120,7 +120,7 @@ docker pull ghcr.io/zipreport/zipreport-server:latest-zchromium
 # Run with mounted configuration
 docker run -p 6543:6543 \
   -v $(pwd)/config:/app/config \
-  ghcr.io/zipreport/zipreport-server:3.1.1
+  ghcr.io/zipreport/zipreport-server:3.2.0
 ```
 
 ## Image with zchromium
@@ -130,7 +130,7 @@ headers, page references and leaders without paged.js. Its
 [template guide](https://github.com/zipreport/zchromium/blob/main/AGENTS.md) shows how to write each of them. Clients
 should send `css_page_size=true`, so that the page sizes of the document count. Linux x86-64 only.
 
-Every release after 3.1.1 has an image with it, under the tags of the normal image with `-zchromium` added:
+Every release from 3.2.0 has an image with it, under the tags of the normal image with `-zchromium` added:
 
 ```shell
 docker run -p 6543:6543 -e ZIPREPORT_API_KEY ghcr.io/zipreport/zipreport-server:latest-zchromium
@@ -150,7 +150,7 @@ To build it yourself, see [Development](development.md#building-the-zchromium-im
 ```yaml
 services:
   zipreport:
-    image: ghcr.io/zipreport/zipreport-server:3.1.1
+    image: ghcr.io/zipreport/zipreport-server:3.2.0
     ports:
       - "6543:6543"
       # Metrics: the mounted config.json must enable metrics and set prometheus.host to "0.0.0.0"

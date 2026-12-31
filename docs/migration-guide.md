@@ -1,3 +1,20 @@
+# Upgrading from 3.1.1 to 3.2.0
+
+There are no breaking changes and no configuration change is needed. From an earlier version, also read the sections below.
+
+**Docker:** pull the new image. If you pin a version, change it to `3.2.0`.
+
+**New, and off by default:**
+
+- An image with [zchromium](docker.md#image-with-zchromium) for books and long reports, `3.2.0-zchromium` (amd64 only).
+- `zipReport.browserPath`, or `ZIPREPORT_BROWSER`, runs another Chromium binary instead of the pinned Chrome; see
+  [Configuration](configuration.md#zipreport).
+- The request field `css_page_size=true` lets the `@page` size and margins of the document win over the request.
+
+See [CHANGELOG.md](../CHANGELOG.md) for the full list.
+
+---
+
 # Upgrading from 3.0.0 or 3.1.0 to 3.1.1
 
 There are no breaking changes and no configuration change is needed. Upgrading is recommended for every deployment that
@@ -50,7 +67,7 @@ The shipped sample configs and the Docker image have an empty secret, so a conta
 
 ```shell
 export ZIPREPORT_API_KEY="$(openssl rand -hex 32)"   # keep it: clients send it as the X-Auth-Key header
-docker run -p 6543:6543 -e ZIPREPORT_API_KEY zipreport-server:3.1.1
+docker run -p 6543:6543 -e ZIPREPORT_API_KEY zipreport-server:3.2.0
 curl -H "X-Auth-Key: $ZIPREPORT_API_KEY" ...
 ```
 

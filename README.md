@@ -8,8 +8,9 @@
 An HTTP service that turns HTML into PDF. Send it a ZIP file with a page and its CSS, JavaScript, fonts and images; it
 opens the page in headless Chrome and returns the PDF.
 
-It is the rendering server of the [ZipReport](https://github.com/zipreport/zipreport) reporting library, and works with
-any HTTP client. It is written in Go, on top of [rod](https://github.com/go-rod/rod).
+It is the rendering server of the ZipReport reporting libraries for [Python](https://github.com/zipreport/zipreport) and
+[Go](https://github.com/zipreport/zipreport-go), and works with any HTTP client. The server is written
+in Go, on top of [rod](https://github.com/go-rod/rod).
 
 - **Real browser output:** current Chrome, with JavaScript, web fonts and SVG. Pages can signal when they are done drawing.
 - **Made for untrusted templates:** each job gets its own browser context and its own network proxy, which blocks
@@ -43,7 +44,14 @@ curl -X POST http://localhost:6543/v2/render \
   -o report.pdf
 ```
 
-From Python, use the [ZipReport library](https://github.com/zipreport/zipreport), version 2.0.0 or newer.
+### From Python or Go
+
+The ZipReport libraries fill Jinja templates with your data, pack them with their images, and send them to this server:
+
+| Language | Library | Install |
+|---|---|---|
+| Python | [zipreport](https://github.com/zipreport/zipreport), 2.0.0 or newer | `pip install zipreport-lib` |
+| Go | [zipreport-go](https://github.com/zipreport/zipreport-go) | `go get github.com/zipreport/zipreport-go` |
 
 ## API
 
@@ -97,7 +105,7 @@ instead of Chrome; the API stays the same.
 <p>It has a note.<span class="note">At the foot of the page.</span></p>
 ```
 
-Use the image tag `latest-zchromium` (in every release after 3.1.1) and send `css_page_size=true`. zchromium is young, so
+Use the image tag `latest-zchromium` (from 3.2.0) and send `css_page_size=true`. zchromium is young, so
 check your own documents before you switch. Setup is in [Docker](./docs/docker.md#image-with-zchromium), and all features
 are in its [feature list](https://github.com/zipreport/zchromium/blob/main/FEATURES.md).
 
@@ -121,8 +129,8 @@ Read [Security](./docs/security.md) before you render content from others.
 
 ## Upgrading
 
-**To 3.1.1:** no configuration change is needed from 3.0.0 or 3.1.0. It is recommended for everyone: it fixes a Chrome
-vulnerability that is exploited in the wild (CVE-2026-125350).
+**To 3.2.0:** no configuration change is needed from 3.0.0 or later. From versions before 3.1.1 it is recommended for
+everyone: it fixes a Chrome vulnerability that is exploited in the wild (CVE-2026-125350).
 
 **To 3.0.0:** it has breaking changes, among them a mandatory API key and blocked internal addresses.
 

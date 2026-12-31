@@ -21,7 +21,7 @@ The API key can also be set via the `ZIPREPORT_API_KEY` environment variable, wh
 ```shell
 # generate the key once and keep it: clients send it as the X-Auth-Key header
 export ZIPREPORT_API_KEY="$(openssl rand -hex 32)"
-docker run -p 6543:6543 -e ZIPREPORT_API_KEY ghcr.io/zipreport/zipreport-server:3.1.1
+docker run -p 6543:6543 -e ZIPREPORT_API_KEY ghcr.io/zipreport/zipreport-server:3.2.0
 ```
 
 Likewise `ZIPREPORT_UPSTREAM_PROXY` overrides `zipReport.upstreamProxy.url`, so an upstream proxy password can stay out
