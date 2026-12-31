@@ -1,4 +1,4 @@
-// dropConn is unexported; showing that it closes the connection needs package access.
+// These tests drop, hang and inspect the engine's Chrome connections, which needs package access.
 package render
 
 import (
@@ -12,6 +12,8 @@ import (
 	"net/http"
 	"net/http/httptest"
 	"net/url"
+	"runtime"
+	"strconv"
 	"strings"
 	"sync"
 	"syscall"
@@ -46,9 +48,25 @@ func hasContext(b *rod.Browser, id proto.BrowserBrowserContextID) (bool, error) 
 	return false, nil
 }
 
-// TestEngine_DropConnDisposesContexts tests that dropping a connection to a live shared Chrome closes the
+func newTestJob(t *testing.T, html string) *Job {
+	t.Helper()
+	var buf bytes.Buffer
+	zw := zip.NewWriter(&buf)
+	f, err := zw.Create("index.html")
+	require.NoError(t, err)
+	_, err = f.Write([]byte(html))
+	require.NoError(t, err)
+	require.NoError(t, zw.Close())
+	reader, err := zpt.NewZptReader(bytes.NewReader(buf.Bytes()), int64(buf.Len()))
+	require.NoError(t, err)
+	job := NewRenderJob(reader, uuid.New())
+	job.IndexFile = "index.html"
+	return job
+}
+
+// TestEngine_DiscardDisposesContexts tests that discarding a connection to a live shared Chrome closes the
 // socket, so Chrome disposes the DisposeOnDetach contexts created on it
-func TestEngine_DropConnDisposesContexts(t *testing.T) {
+func TestEngine_DiscardDisposesContexts(t *testing.T) {
 	if testing.Short() {
 		t.Skip("needs Chrome")
 	}
@@ -71,7 +89,7 @@ func TestEngine_DropConnDisposesContexts(t *testing.T) {
 	require.NoError(t, err)
 	require.True(t, found, "context must exist before the drop")
 
-	e.dropConn(dropped)
+	e.discardBrowser(dropped)
 
 	assert.Eventually(t, func() bool {
 		found, err := hasContext(observer, res.BrowserContextID)
@@ -107,17 +125,7 @@ func TestEngine_DiscardedBrowserProxyOutlivesConnection(t *testing.T) {
 	require.NoError(t, err)
 	defer e.BrowserPool.Put(observer)
 
-	var buf bytes.Buffer
-	zw := zip.NewWriter(&buf)
-	f, err := zw.Create("index.html")
-	require.NoError(t, err)
-	_, err = f.Write([]byte(`<html><body>never signals</body></html>`))
-	require.NoError(t, err)
-	require.NoError(t, zw.Close())
-	reader, err := zpt.NewZptReader(bytes.NewReader(buf.Bytes()), int64(buf.Len()))
-	require.NoError(t, err)
-	job := NewRenderJob(reader, uuid.New())
-	job.IndexFile = "index.html"
+	job := newTestJob(t, `<html><body>never signals</body></html>`)
 	job.UseJSEvent = true
 	job.JobTimeoutS = 3
 
@@ -197,4 +205,154 @@ func TestEngine_DiscardedBrowserProxyOutlivesConnection(t *testing.T) {
 		_ = c.Close()
 		return false
 	}, 3*time.Second, 50*time.Millisecond, "proxy must close after the grace period")
+}
+
+// TestEngine_HungBrowserFreesSlot tests that a Chrome that stops answering without exiting fails jobs in time, is
+// not relaunched, and serves jobs again once it answers
+func TestEngine_HungBrowserFreesSlot(t *testing.T) {
+	if testing.Short() {
+		t.Skip("needs Chrome")
+	}
+	if !needsNoSandbox() {
+		t.Skip("shared-launcher mode only applies in containers and CI")
+	}
+	e := NewEngine(context.Background(), 1, 24000, testMetrics(), log.New("test"))
+	defer e.Shutdown()
+	e.connectTimeout = 4 * time.Second
+	chrome := e.launcherURL
+	pid := e.sharedLauncher.PID()
+
+	render := func(timeoutS int) *JobResult {
+		job := newTestJob(t, `<html><body>x</body></html>`)
+		job.JobTimeoutS = timeoutS
+		done := make(chan *JobResult, 1)
+		go func() { done <- e.RenderJob(job) }()
+		select {
+		case res := <-done:
+			return res
+		case <-time.After(20 * time.Second):
+			t.Fatal("job outlived its timeout")
+			return nil
+		}
+	}
+	require.True(t, render(30).Success, "warm-up render")
+
+	require.NoError(t, syscall.Kill(pid, syscall.SIGSTOP))
+	defer func() { _ = syscall.Kill(pid, syscall.SIGCONT) }()
+	// the pooled connection is slow, not dead, so this job waits for its own deadline
+	require.ErrorIs(t, render(4).Error, ErrJobTimeout)
+	// that connection was discarded, so this job has to connect
+	require.ErrorIs(t, render(30).Error, errConnectTimeout)
+	require.Equal(t, chrome, e.launcherURL, "a Chrome that only hangs must not be relaunched")
+
+	require.NoError(t, syscall.Kill(pid, syscall.SIGCONT))
+	res := render(30)
+	require.True(t, res.Success, "render after Chrome resumed: %v", res.Error)
+
+	b, err := e.GetBrowser()
+	require.NoError(t, err)
+	e.BrowserPool.Put(b)
+	time.Sleep(e.connectTimeout + 500*time.Millisecond)
+	same, err := e.GetBrowser()
+	require.NoError(t, err)
+	defer e.BrowserPool.Put(same)
+	assert.Same(t, b, same, "a pooled connection must outlive the connect timeout")
+}
+
+// TestEngine_ConnectTimeoutDoesNotRelaunch tests both ways a hung Chrome shows up: it accepts the connection and never
+// answers, or its accept queue is full and the dial itself times out
+func TestEngine_ConnectTimeoutDoesNotRelaunch(t *testing.T) {
+	if runtime.GOOS != "linux" {
+		t.Skip("relies on how Linux handles a full accept queue")
+	}
+	fd, err := syscall.Socket(syscall.AF_INET, syscall.SOCK_STREAM, 0)
+	require.NoError(t, err)
+	defer func() { _ = syscall.Close(fd) }()
+	require.NoError(t, syscall.Bind(fd, &syscall.SockaddrInet4{Addr: [4]byte{127, 0, 0, 1}}))
+	require.NoError(t, syscall.Listen(fd, 0)) // never accepts
+	sa, err := syscall.Getsockname(fd)
+	require.NoError(t, err)
+	addr := net.JoinHostPort("127.0.0.1", strconv.Itoa(sa.(*syscall.SockaddrInet4).Port))
+
+	e := &Engine{ctx: context.Background(), launcherURL: "ws://" + addr, connectTimeout: 300 * time.Millisecond, logger: log.New("test"), metrics: testMetrics(), browserBin: "/nonexistent"}
+	connect := func() error {
+		done := make(chan error, 1)
+		go func() { _, err := e.connectBrowser(); done <- err }()
+		select {
+		case err := <-done:
+			return err
+		case <-time.After(5 * time.Second):
+			return errors.New("connect blocked")
+		}
+	}
+	require.ErrorIs(t, connect(), errConnectTimeout, "silent peer")
+
+	full := false
+	for i := 0; i < 10 && !full; i++ {
+		c, err := net.DialTimeout("tcp", addr, 200*time.Millisecond)
+		if full = err != nil; !full {
+			defer func() { _ = c.Close() }()
+		}
+	}
+	require.True(t, full, "accept queue must fill up")
+	require.ErrorIs(t, connect(), errConnectTimeout, "full accept queue")
+}
+
+// TestEngine_ShutdownWithHungBrowser tests that a Chrome that does not answer cannot block Shutdown
+func TestEngine_ShutdownWithHungBrowser(t *testing.T) {
+	if testing.Short() {
+		t.Skip("needs Chrome")
+	}
+	if !needsNoSandbox() {
+		t.Skip("shared-launcher mode only applies in containers and CI")
+	}
+	e := NewEngine(context.Background(), 1, 24050, testMetrics(), log.New("test"))
+	pid := e.sharedLauncher.PID()
+	// a warm server has idle connections in its pool, and Shutdown closes those first
+	b, err := e.GetBrowser()
+	require.NoError(t, err)
+	e.BrowserPool.Put(b)
+	require.NoError(t, syscall.Kill(pid, syscall.SIGSTOP))
+	defer func() { _ = syscall.Kill(pid, syscall.SIGCONT) }()
+
+	done := make(chan struct{})
+	go func() { defer close(done); e.Shutdown() }()
+	select {
+	case <-done:
+	case <-time.After(15 * time.Second):
+		t.Fatal("Shutdown blocked on a hung Chrome")
+	}
+	assert.Eventually(t, func() bool {
+		return errors.Is(syscall.Kill(pid, 0), syscall.ESRCH)
+	}, 2*time.Second, 50*time.Millisecond, "the hung Chrome must be killed")
+}
+
+// TestEngine_JobEndedBeforeContextKeepsBrowser tests that a job that ends while it waits for a browser returns that
+// browser to the pool, so the next job finds it warm
+func TestEngine_JobEndedBeforeContextKeepsBrowser(t *testing.T) {
+	if testing.Short() {
+		t.Skip("needs Chrome")
+	}
+	e := NewEngine(context.Background(), 1, 24100, testMetrics(), log.New("test"))
+	defer e.Shutdown()
+	b, err := e.GetBrowser()
+	require.NoError(t, err)
+	e.BrowserPool.Put(b)
+
+	ctx, cancel := context.WithCancel(context.Background())
+	defer cancel()
+	// called after the job has its browser and before it creates its context
+	e.SetContextProxy(func(addr string) string {
+		cancel()
+		time.Sleep(100 * time.Millisecond) // the job's context is cancelled from another goroutine
+		return "http://" + addr
+	})
+	job := newTestJob(t, `<html><body>x</body></html>`)
+	job.Ctx = ctx
+	require.ErrorIs(t, e.RenderJob(job).Error, ErrJobCancelled)
+
+	after, err := e.GetBrowser()
+	require.NoError(t, err)
+	defer e.BrowserPool.Put(after)
+	assert.Same(t, b, after, "the healthy browser must stay in the pool")
 }

@@ -51,6 +51,9 @@ const maxConsoleMessages = 200
 // its port cannot reach another job's proxy.
 const disposeGrace = time.Second
 
+// defaultConnectTimeout bounds connecting to a running Chrome, which can accept the connection and never answer.
+const defaultConnectTimeout = 10 * time.Second
+
 type Engine struct {
 	ServerPool     *zpt.ServerPool
 	BrowserPool    rod.Pool[rod.Browser]
@@ -66,6 +69,7 @@ type Engine struct {
 	egressPolicy   egress.Policy
 	egressLookup   egress.LookupFunc
 	contextProxy   func(proxyAddr string) string
+	connectTimeout time.Duration
 	conns          sync.Map // *rod.Browser -> context.CancelFunc; calling it closes that browser's CDP connection
 	dedicated      sync.Map // *rod.Browser -> *launcher.Launcher; the process behind each dedicated-mode browser
 }
@@ -99,6 +103,7 @@ func NewEngine(ctx context.Context, concurrency int, basePort int, m *monitor.Me
 		ctx:            ctx,
 		browserBin:     bin,
 		concurrency:    concurrency,
+		connectTimeout: defaultConnectTimeout,
 	}
 }
 
@@ -661,6 +666,9 @@ func (e *Engine) connectBrowser() (*rod.Browser, error) {
 }
 
 var errProcessProxy = errors.New("browser runs with a process-wide proxy setting")
+
+// errConnectTimeout is returned when a Chrome that is still running does not answer within connectTimeout.
+var errConnectTimeout = errors.New("browser did not answer in time")
 
 // connectChecked connects to the browser at url and refuses it if it runs with a
 // process-wide proxy: that could carry traffic the per-job egress proxy never sees.
