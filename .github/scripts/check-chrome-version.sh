@@ -12,7 +12,8 @@ if ! [[ $have =~ ^[0-9]+(\.[0-9]+){3}$ && $stable =~ ^[0-9]+(\.[0-9]+){3}$ ]]; t
   echo "cannot read the versions: pinned='$have' stable='$stable'"
   exit 2
 fi
-echo "Pinned in $(basename "$1"): $have, Stable: $stable"
+# no "file.go: message": the setup-go problem matcher would show it as an error
+echo "Pinned: $have, Stable: $stable ($(basename "$1"))"
 if [ $((${stable%%.*} - ${have%%.*})) -gt "$max_behind" ]; then
   echo "The pinned browser is behind Stable: see docs/development.md, 'Updating the Chrome Version' or 'Building the zchromium image'"
   exit 1
