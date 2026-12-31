@@ -1,7 +1,7 @@
 # AGENTS.md
 
 How ZipReport Server works, for LLMs and coding agents that change this repository or integrate with it.
-`CLAUDE.md` has the package map and the list of test files; `README.md` is the user manual.
+`CLAUDE.md` has the package map and the list of test files; `README.md` and `docs/` are the user manual.
 
 ## What it is
 
@@ -18,7 +18,7 @@ curl -X POST http://localhost:6543/v2/render \
 ```
 
 - `report`, `page_size` and `margins` are mandatory. The HTML entry file defaults to `report.html`; set another with
-  `script`. All fields, defaults and limits are in the README under "Available endpoints".
+  `script`. All fields, defaults and limits are in `docs/api.md`.
 - Success is 200 with `Content-Type: application/pdf`. Errors: 400 (invalid field or archive), 401 (missing or wrong
   key), 413 (body over 128 MiB), 500 (the render failed or timed out). 400, 413 and 500 return `{"error": "..."}` with a
   generic message; the cause is only in the server log. Send a UUID in `X-Request-ID` to find it there.
@@ -98,7 +98,7 @@ When you change something, also update:
 | Change | Also update |
 |---|---|
 | A config option | `internal/config.go`, `config/config.complete.json`, `docs/configuration.md` |
-| An API field or limit | the README's endpoint table, `internal/apiserver/render_job_test.go` |
+| An API field or limit | the table in `docs/api.md`, `internal/apiserver/render_job_test.go` |
 | The Chrome version | `Version` and every hash in `checksums` (`pkg/browser/browser.go`), `test/browser_test.go` |
 | A dependency, the Go version or the Chrome version | `SBOM.md`, with `make sbom` |
 | The zchromium version | `make update-zchromium`, `make sbom`, then run `make test-zchromium` |

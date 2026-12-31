@@ -14,6 +14,6 @@ if ! [[ $have =~ ^[0-9]+(\.[0-9]+){3}$ && $stable =~ ^[0-9]+(\.[0-9]+){3}$ ]]; t
 fi
 echo "Pinned in $(basename "$1"): $have, Stable: $stable"
 if [ $((${stable%%.*} - ${have%%.*})) -gt "$max_behind" ]; then
-  echo "The pinned browser is behind Stable: see README, 'Updating the Chrome Version' or 'Using zchromium'"
+  echo "The pinned browser is behind Stable: see docs/development.md, 'Updating the Chrome Version' or 'Building the zchromium image'"
   exit 1
 fi

@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: MIT
 
-# zipreport-server with zchromium in place of the pinned Chrome (linux/amd64 only); see "Using zchromium" in README.md.
+# zipreport-server with zchromium in place of the pinned Chrome (linux/amd64 only); see docs/docker.md.
 ARG BASE=zipreport-server:local
 
 # The published build. `make update-zchromium` moves the pin to the newest release.
