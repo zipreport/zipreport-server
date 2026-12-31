@@ -136,7 +136,8 @@ func NewLauncher(bin string) *launcher.Launcher {
 			l = l.Set("disable-features", keep...)
 		}
 	}
-	return l.Delete("disable-site-isolation-trials")
+	// the default of Chrome, but not of headless_shell builds such as zchromium
+	return l.Delete("disable-site-isolation-trials").Set("site-per-process")
 }
 
 // browserBin returns the pinned browser, downloading it if missing, so rod
@@ -444,6 +445,9 @@ func (e *Engine) RenderJob(job *Job) *JobResult {
 		evtWg.Add(1)
 		go func() { defer evtWg.Done(); waitLoadEvt(); close(loadFired) }()
 		err = page.Navigate(url)
+		if err == nil {
+			err = server.IndexError() // headless_shell prints an empty page for an error response
+		}
 		if err != nil {
 			if pageCtx.Err() != nil {
 				err = fmt.Errorf("navigating: %w", jobCtxErr(pageCtx))
@@ -508,6 +512,9 @@ func (e *Engine) RenderJob(job *Job) *JobResult {
 
 		// no JS event, proceed as expected
 		err = page.Navigate(url)
+		if err == nil {
+			err = server.IndexError() // headless_shell prints an empty page for an error response
+		}
 		if err != nil {
 			if pageCtx.Err() != nil {
 				err = fmt.Errorf("navigating: %w", jobCtxErr(pageCtx))
