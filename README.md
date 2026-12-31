@@ -17,7 +17,7 @@ any HTTP client. It is written in Go, on top of [rod](https://github.com/go-rod/
 - **Predictable under load:** a fixed number of render slots, a time limit for each job, and recovery when Chrome
   crashes or hangs.
 - **Easy to run:** one container for amd64 and arm64, one JSON file for the configuration, Prometheus metrics.
-- **Books and long reports:** an optional image with [zchromium](./docs/docker.md#image-with-zchromium) adds footnotes,
+- **Books and long reports:** an optional image with [zchromium](#zchromium-for-books-and-long-reports) adds footnotes,
   running headers and page references in plain CSS.
 
 ## Quick start
@@ -61,6 +61,45 @@ From Python, use the [ZipReport library](https://github.com/zipreport/zipreport)
 
 The answer is the PDF, or a JSON error. The [API reference](./docs/api.md) has all fields, limits, time limits and
 metrics.
+
+## zchromium, for books and long reports
+
+Chrome prints web pages well, but knows little of what a book or an annual report needs.
+[zchromium](https://github.com/zipreport/zchromium) is a Chromium with those parts of CSS built in. The server can run it
+instead of Chrome; the API stays the same.
+
+| | Chrome | zchromium |
+|---|---|---|
+| Page sizes, margin boxes, "page 3 of 12" | Yes | Yes |
+| Footnotes at the bottom of the page | No | Yes |
+| Headers that repeat the current chapter title | No | Yes |
+| Page numbers in a table of contents, with dotted leaders | No | Yes |
+| Chapters that start on a right-hand page, with a blank page before | No | Yes |
+| Platforms | amd64, arm64 | amd64 only |
+
+- **No polyfill:** with Chrome these need a script such as [paged.js](https://pagedjs.org) in every template. With zchromium
+  they are plain CSS.
+- **Ordinary reports look the same:** the invoices, tables, charts and long texts of our [benchmark](./benchmark/README.md)
+  print as they do with Chrome.
+
+```html
+<style>
+  @page {
+    @top-left { content: string(chapter); }
+    @bottom-right { content: counter(page) " / " counter(pages); }
+  }
+  h1    { string-set: chapter content(); break-before: right; }
+  .note { float: footnote; }
+  .toc a::after { content: leader(dotted) target-counter(attr(href), page); }
+</style>
+<p class="toc"><a href="#one">Chapter one</a></p>
+<h1 id="one">Chapter one</h1>
+<p>It has a note.<span class="note">At the foot of the page.</span></p>
+```
+
+Use the image tag `latest-zchromium` (in every release after 3.1.1) and send `css_page_size=true`. zchromium is young, so
+check your own documents before you switch. Setup is in [Docker](./docs/docker.md#image-with-zchromium), and all features
+are in its [feature list](https://github.com/zipreport/zchromium/blob/main/FEATURES.md).
 
 ## Configuration
 
