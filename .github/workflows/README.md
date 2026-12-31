@@ -183,6 +183,9 @@ It is also run weekly on the released commit: see [released-image.yml](#released
    - ISO/IEC 5962:2021 standard format
    - Generated using Anchore Syft (`sbom-spdx.json` for source, `bom-spdx.json` for the image)
 
+`SBOM.md` in the repository root is a readable list of the shipped components. `make sbom` writes it (needs `jq`); run it
+after a dependency, Go or Chrome update and before each release.
+
 ### Source vs Image SBOMs
 
 - **Source SBOMs** cover Go module dependencies

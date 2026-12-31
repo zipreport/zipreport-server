@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- `SBOM.md` lists the third-party components with version and license; `make sbom` updates it
+- Source files have SPDX license headers
+
 ## [3.1.1]
 
 ### Security

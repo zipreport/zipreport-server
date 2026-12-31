@@ -520,5 +520,6 @@ The [ZipReport Project](https://github.com/zipreport/) is sponsored exclusively 
 
 ## License
 
-MIT License - see LICENSE file for details
+MIT License - see LICENSE file for details. Third-party components and their licenses are listed in [SBOM.md](./SBOM.md);
+`make sbom` updates it.
 

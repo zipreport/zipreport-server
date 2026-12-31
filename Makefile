@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: MIT
+
 # Go parameters
 GOCMD=go
 GOBUILD=$(GOCMD) build -trimpath -buildvcs=false
@@ -9,7 +11,7 @@ GOVULNCHECK_VERSION ?= 1.9.0
 VERSION ?= $(shell git describe --tags --always --dirty 2>/dev/null || echo "dev")
 LDFLAGS = -ldflags="-s -w -X main.Version=$(VERSION)"
 
-.PHONY: all build test test-integration test-short test-upstream test-fixtures clean fmt lint docker certificate
+.PHONY: all build test test-integration test-short test-upstream test-fixtures clean fmt lint docker certificate sbom
 
 all: build
 
@@ -74,3 +76,7 @@ certificate:
 	mkdir -p cert
 	openssl req -x509 -nodes -newkey rsa:4096 -keyout cert/server.key -out cert/server.crt -days 3650 \
 	      -subj "/C=PT/ST=Lisbon/L=Lisbon/O=ZipReport/OU=RD/CN=zipreport-server.local"
+
+# SBOM.md: shipped components with version and license
+sbom:
+	./.github/scripts/sbom.sh
