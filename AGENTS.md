@@ -96,7 +96,11 @@ When you change something, also update:
 | A config option | `internal/config.go`, `config/config.complete.json`, `docs/configuration.md` |
 | An API field or limit | the README's endpoint table, `internal/apiserver/render_job_test.go` |
 | The Chrome version | `Version` and every hash in `checksums` (`pkg/browser/browser.go`), `test/browser_test.go` |
+| A dependency, the Go version or the Chrome version | `SBOM.md`, with `make sbom` |
 | Behaviour users notice | `CHANGELOG.md` under `[Unreleased]`; `docs/migration-guide.md` if they must act |
+
+New source, script, build and workflow files start with an `SPDX-License-Identifier: MIT` comment (after the `#!` line, if
+any).
 
 Commit messages follow `type(scope): summary`, for example `fix(render): replace dead pooled browsers`. Work goes to
 `development` and reaches `master` through a pull request.
@@ -104,6 +108,6 @@ Commit messages follow `type(scope): summary`, for example `fix(render): replace
 ## Releasing
 
 A `v*` tag publishes: CI, then the SBOMs, then the Docker image (scanned, and tried with a real render), then the GitHub
-release. Before tagging, set `Version` in `cmd/zipreport-server/main.go`, give the changelog section its version, and bump
-the `wolfi-base` digest in both Dockerfiles. Details are in `.github/workflows/README.md`. Agents must not tag, push or
+release. Before tagging, set `Version` in `cmd/zipreport-server/main.go`, give the changelog section its version, bump the
+`wolfi-base` digest in both Dockerfiles, and run `make sbom`. Details are in `.github/workflows/README.md`. Agents must not tag, push or
 publish unless the user asks.

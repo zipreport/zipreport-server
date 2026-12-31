@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: MIT
+
 // These tests drop, hang and inspect the engine's Chrome connections, which needs package access.
 package render
 

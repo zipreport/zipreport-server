@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: MIT
+
 // Package browser downloads a pinned Chrome for Testing build for every supported
 // platform, replacing go-rod's built-in (older, revision-pinned) browser downloader.
 package browser

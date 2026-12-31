@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: MIT
+
 // buildRenderJob is unexported; asserting its parsed values needs package access.
 package apiserver
 

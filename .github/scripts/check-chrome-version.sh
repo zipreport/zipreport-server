@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# SPDX-License-Identifier: MIT
 # Usage: check-chrome-version.sh <browser.go> <stable version>
 # Fails (1) when the pinned Chrome is more than max_behind major versions behind Stable, (2) when a version cannot be read.
 set -euo pipefail
