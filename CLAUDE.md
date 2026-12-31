@@ -103,7 +103,7 @@ proxy password out of the file).
 - `internal/apiserver/render_job_test.go` — In-package: `buildRenderJob` parameter clamps and bool parsing
 - `internal/application_test.go` — In-package: upstream log fields and startup helpers
 - `pkg/egress/upstream_test.go` — In-package: `plan` routing table, upstream helpers, auth latch, `Start` checks
-- `pkg/render/engine_test.go` — In-package: a dropped connection closes its socket; a discarded browser's job proxy keeps denying for a grace period
+- `pkg/render/engine_test.go` — In-package: a dropped connection closes its socket; a discarded browser's job proxy keeps denying for a grace period; a hung Chrome frees its slot and does not block `Shutdown`
 - `test/fixtures/` — `.zpt` files and their HTML sources
 
 Tests share a single `monitor.Metrics` instance (avoids Prometheus re-registration panics) and use an incrementing port

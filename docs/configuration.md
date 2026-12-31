@@ -237,7 +237,7 @@ Configuration for application logging.
 | Field              | Type    | Default                                 | Description                                                         |
 |--------------------|---------|-----------------------------------------|---------------------------------------------------------------------|
 | `level`            | string  | `"info"`                                | Logging level. Options: "debug", "info", "warn", "error", "fatal".  |
-| `format`           | string  | `"pretty"`                              | Console output format. Options: "pretty" (human-readable), "json".  |
+| `format`           | string  | `"pretty"`                              | Console output format. Options: "pretty" (human-readable; control characters in messages are escaped), "json". |
 | `includeTimestamp` | boolean | `true`                                  | Include timestamp in log entries.                                   |
 | `includeCaller`    | boolean | `false`                                 | Include caller information (file and line number) in log entries.   |
 | `includeHostname`  | boolean | `true`                                  | Include hostname in log entries.                                    |

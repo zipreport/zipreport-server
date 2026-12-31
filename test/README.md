@@ -5,8 +5,17 @@ This directory contains comprehensive integration tests for the zipreport-server
 ## Test Structure
 
 - `integration_test.go` - Core API endpoint tests
-- `security_test.go` - Security and path traversal tests
+- `security_test.go` - Path traversal, file size limits, timeouts and concurrent requests
+- `e2e_test.go`, `error_test.go`, `pdf_geometry_test.go` - End-to-end rendering, error handling, PDF page geometry
+- `concurrency_test.go`, `pool_test.go`, `portrange_test.go`, `listener_bind_test.go` - Pools, ports and listeners
+- `browser*_test.go`, `profile_cleanup_test.go`, `isolation_test.go`, `hostile_page_test.go` - Chrome download, crashes,
+  cleanup, job isolation and hostile pages
+- `egress_test.go`, `squid_test.go` - Egress proxy and upstream chaining (`TestSquid_*` runs only with `make test-upstream`)
+- `process*_test.go`, `startup_test.go`, `config_test.go`, `metrics_test.go` - The server as a process, TLS, configuration
+  and metrics
 - `fixtures/` - Test data including sample ZIP files
+
+Some packages also have tests next to their code (`internal/`, `pkg/egress/`, `pkg/render/`).
 
 ## Running Tests
 
@@ -104,8 +113,4 @@ All API tests use the test authentication token defined in the test setup. The t
 
 ## Future Improvements
 
-- Add tests for resource exhaustion protection (file size limits, timeout caps)
-- Add tests for zip bomb protection
 - Add performance benchmarks
-- Add tests for metrics collection
-- Add tests for TLS configuration

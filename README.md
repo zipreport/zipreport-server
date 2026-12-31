@@ -13,6 +13,14 @@ ZipReport-server is the [zipreport](https://github.com/zipreport/zipreport) HTML
 
 ## Upgrading
 
+### Upgrading to 3.1.1
+
+No configuration change is needed when coming from 3.0.0 or 3.1.0; from 2.x, follow the 3.0.0 notes below as well.
+Upgrading is recommended for every deployment that renders third-party content: the bundled Chrome moves from 156 to 159,
+which fixes a vulnerability exploited in the wild (CVE-2026-125350). See the
+[migration guide](./docs/migration-guide.md#upgrading-from-300-or-310-to-311) for what to check on installs without
+Docker and in log parsers.
+
 ### Upgrading to 3.0.0
 
 Version 3.0.0 has breaking changes. The full list, with what to change, is in the
@@ -21,8 +29,7 @@ Version 3.0.0 has breaking changes. The full list, with what to change, is in th
 1. **API secret requirements.** The server refuses to start when `authTokenSecret` (or `ZIPREPORT_API_KEY`) is empty,
    shorter than 32 characters, padded with whitespace, or one of the placeholder values that appeared in earlier sample
    configs and docs. The Docker image no longer contains a usable secret. Generate one with `openssl rand -hex 32` and pass
-   it as `ZIPREPORT_API_KEY` or in your mounted config. Images tagged `latest` pick up this change as soon as 3.0.0 is
-   released.
+   it as `ZIPREPORT_API_KEY` or in your mounted config. Images tagged `latest` include this change.
 2. **HTTP(S)_PROXY.** Rendered pages no longer use the container's `HTTP_PROXY`/`HTTPS_PROXY` (they are ignored). All of a
    job's browser traffic goes through a per-job egress proxy that dials directly, so deployments that depend on an
    outbound proxy lose external assets (CDN fonts, scripts, images) until they set `zipReport.upstreamProxy` (from
@@ -244,7 +251,7 @@ The API key can also be set via the `ZIPREPORT_API_KEY` environment variable, wh
 ```shell
 # generate the key once and keep it: clients send it as the X-Auth-Key header
 export ZIPREPORT_API_KEY="$(openssl rand -hex 32)"
-docker run -p 6543:6543 -e ZIPREPORT_API_KEY ghcr.io/zipreport/zipreport-server:3.0.0
+docker run -p 6543:6543 -e ZIPREPORT_API_KEY ghcr.io/zipreport/zipreport-server:3.1.1
 ```
 
 Likewise `ZIPREPORT_UPSTREAM_PROXY` overrides `zipReport.upstreamProxy.url`, so an upstream proxy password can stay out
@@ -282,11 +289,11 @@ Both variants are functionally identical.
 
 ```shell
 # Build locally
-docker build . --tag zipreport-server:3.0.0
+docker build . --tag zipreport-server:3.1.1
 
 # Run with API key from the exported variable (uses default config, HTTP only, no TLS)
 export ZIPREPORT_API_KEY="$(openssl rand -hex 32)"
-docker run -p 6543:6543 -e ZIPREPORT_API_KEY zipreport-server:3.0.0
+docker run -p 6543:6543 -e ZIPREPORT_API_KEY zipreport-server:3.1.1
 ```
 
 ### Production Deployment with Custom Configuration
@@ -319,7 +326,7 @@ Then run with your configuration. The mounted directory replaces the image's bun
 # Mount your configuration directory
 docker run -p 6543:6543 \
   -v $(pwd)/config:/app/config \
-  zipreport-server:3.0.0
+  zipreport-server:3.1.1
 ```
 
 ### With TLS/HTTPS
@@ -336,7 +343,7 @@ The container runs as the unprivileged `zipreport` user, which cannot read a key
 user (`generate_certs.sh` creates it with mode 0600). Give that user ownership of the key:
 
 ```shell
-sudo chown "$(docker run --rm --entrypoint id zipreport-server:3.0.0 -u)" config/ssl/server.key
+sudo chown "$(docker run --rm --entrypoint id zipreport-server:3.1.1 -u)" config/ssl/server.key
 ```
 
 Update `config.json` to enable TLS:
@@ -357,7 +364,7 @@ Run with TLS:
 ```shell
 docker run -p 6543:6543 \
   -v $(pwd)/config:/app/config \
-  zipreport-server:3.0.0
+  zipreport-server:3.1.1
 ```
 
 Clients then use `https://`; with the self-signed certificate, curl needs `-k` (or `--cacert` with a certificate whose
@@ -377,12 +384,12 @@ curl -k -X POST https://localhost:6543/v2/render \
 docker pull ghcr.io/zipreport/zipreport-server:latest
 
 # Or specific version
-docker pull ghcr.io/zipreport/zipreport-server:3.0.0
+docker pull ghcr.io/zipreport/zipreport-server:3.1.1
 
 # Run with mounted configuration
 docker run -p 6543:6543 \
   -v $(pwd)/config:/app/config \
-  ghcr.io/zipreport/zipreport-server:3.0.0
+  ghcr.io/zipreport/zipreport-server:3.1.1
 ```
 
 ### Docker Compose Example
@@ -390,7 +397,7 @@ docker run -p 6543:6543 \
 ```yaml
 services:
   zipreport:
-    image: ghcr.io/zipreport/zipreport-server:3.0.0
+    image: ghcr.io/zipreport/zipreport-server:3.1.1
     ports:
       - "6543:6543"
       # Metrics: the mounted config.json must enable metrics and set prometheus.host to "0.0.0.0"
