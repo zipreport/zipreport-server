@@ -7,6 +7,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+- A Chrome that stops answering without exiting no longer holds render slots: jobs fail in bounded time, and `Shutdown` closes or kills it within seconds
+
 ## [3.1.1]
 
 ### Security

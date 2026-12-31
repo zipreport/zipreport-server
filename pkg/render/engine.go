@@ -295,12 +295,24 @@ func (e *Engine) RenderJob(job *Job) *JobResult {
 	// service workers never outlive the job or leak between callers. Same as rod's
 	// incognito helper, but all of the context's traffic, loopback and link-local
 	// included, goes through the job's egress proxy.
-	ctxRes, err := proto.TargetCreateBrowserContext{
+	newContext := proto.TargetCreateBrowserContext{
 		DisposeOnDetach: true,
 		ProxyServer:     e.proxyServerFor(proxyAddr),
 		ProxyBypassList: "<-loopback>",
-	}.Call(browser)
+	}
+	if jobCtx.Err() != nil {
+		// nothing was sent to the browser yet, so it is healthy: keep it, or short jobs would never find a warm one
+		browserOK = true
+		err := fmt.Errorf("creating browser context: %w", jobCtxErr(jobCtx))
+		e.logger.Error(err, "job ended before its browser context was created", log.KV{"id": jobId})
+		return &JobResult{Success: false, Error: err}
+	}
+	ctxRes, err := newContext.Call(browser.Context(jobCtx))
 	if err != nil {
+		if jobCtx.Err() != nil {
+			// browserOK stays false: Chrome may still create the context, and dropping the connection disposes it
+			err = fmt.Errorf("creating browser context: %w", jobCtxErr(jobCtx))
+		}
 		e.logger.Error(err, "failed to create browser context", log.KV{"id": jobId})
 		return &JobResult{
 			ElapsedTime: 0,
@@ -648,7 +660,8 @@ func (e *Engine) connectBrowser() (*rod.Browser, error) {
 		e.metrics.Browsers.Inc()
 		return b, nil
 	}
-	if errors.Is(err, errProcessProxy) {
+	// a Chrome that accepts connections but does not answer may only be slow, and other jobs may still use it
+	if errors.Is(err, errProcessProxy) || errors.Is(err, errConnectTimeout) {
 		return nil, err
 	}
 
@@ -676,7 +689,7 @@ var errConnectTimeout = errors.New("browser did not answer in time")
 func (e *Engine) connectChecked(url string) (*rod.Browser, error) {
 	// the child context is already cancelled together with e.ctx
 	ctx, cancel := context.WithCancel(e.ctx)
-	d := &connDialer{}
+	d := &connDialer{deadline: time.Now().Add(e.connectTimeout)}
 	// rod uses the context only to dial, so cancelling it never closes the socket: keep the socket and close it here
 	drop := context.CancelFunc(func() {
 		cancel()
@@ -684,38 +697,56 @@ func (e *Engine) connectChecked(url string) (*rod.Browser, error) {
 			_ = d.conn.Close()
 		}
 	})
-	ws := &cdp.WebSocket{Dialer: d}
-	if err := ws.Connect(ctx, url, nil); err != nil {
+	// the error of a late call varies (timed-out dial, timed-out read, closed socket), so check the clock instead
+	fail := func(err error) (*rod.Browser, error) {
 		drop()
+		if !time.Now().Before(d.deadline) {
+			err = fmt.Errorf("%w: %w", errConnectTimeout, err)
+		}
 		return nil, err
 	}
-	b := rod.New().ControlURL("").Client(cdp.New().Start(ws)).Context(ctx)
-	if err := b.Connect(); err != nil {
-		drop()
-		return nil, err
+	b, err := d.connect(ctx, url)
+	if err != nil {
+		return fail(err)
 	}
 	cl, err := proto.BrowserGetBrowserCommandLine{}.Call(b)
 	if err != nil {
-		drop()
-		return nil, fmt.Errorf("reading browser command line: %w", err)
+		return fail(fmt.Errorf("reading browser command line: %w", err))
 	}
 	if _, bad := ProcessProxyArg(cl.Arguments); bad {
 		drop()
 		return nil, errProcessProxy
 	}
+	if err := d.conn.SetDeadline(time.Time{}); err != nil {
+		return fail(err)
+	}
 	e.conns.Store(b, drop)
 	return b, nil
 }
 
-// connDialer keeps the socket it dials, so the engine can close a CDP connection.
-type connDialer struct{ conn net.Conn }
+// connDialer keeps the socket it dials, so the engine can close a CDP connection. The socket's reads and writes
+// fail after deadline, because rod's handshake ignores the context.
+type connDialer struct {
+	conn     net.Conn
+	deadline time.Time
+}
 
 func (d *connDialer) DialContext(ctx context.Context, network, address string) (net.Conn, error) {
-	c, err := (&net.Dialer{}).DialContext(ctx, network, address)
-	if err == nil {
-		d.conn = c
+	c, err := (&net.Dialer{Deadline: d.deadline}).DialContext(ctx, network, address)
+	if err != nil {
+		return nil, err
 	}
-	return c, err
+	d.conn = c
+	return c, c.SetDeadline(d.deadline)
+}
+
+func (d *connDialer) connect(ctx context.Context, url string) (*rod.Browser, error) {
+	ws := &cdp.WebSocket{Dialer: d}
+	if err := ws.Connect(ctx, url, nil); err != nil {
+		return nil, err
+	}
+	b := rod.New().ControlURL("").Client(cdp.New().Start(ws)).Context(ctx)
+	return b, b.Connect()
 }
 
 // dropConn closes the browser's CDP connection; safe to call more than once.
@@ -778,11 +809,14 @@ func needsNoSandbox() bool {
 
 func (e *Engine) Shutdown() {
 	e.logger.Info("Shutting down render.Engine...")
+	// shared by all pooled browsers; whatever does not close in time is killed by cleanupLaunchers
+	closeCtx, cancel := context.WithTimeout(blueprint.ShutdownContext(), 2*time.Second)
+	defer cancel()
 	e.BrowserPool.Cleanup(func(p *rod.Browser) {
 		e.metrics.Browsers.Dec()
 		// In shared-launcher mode, the first Close() kills Chrome and
 		// subsequent calls fail; use non-panicking Close to handle this.
-		_ = p.Context(blueprint.ShutdownContext()).Close()
+		_ = p.Context(closeCtx).Close()
 	})
 	e.closeSharedBrowser()
 	e.cleanupLaunchers()
@@ -800,8 +834,8 @@ func (e *Engine) closeSharedBrowser() {
 	}
 	ctx, cancel := context.WithTimeout(context.Background(), 2*time.Second)
 	defer cancel()
-	b := rod.New().ControlURL(url).Context(ctx)
-	if b.Connect() == nil {
+	d := &connDialer{deadline: time.Now().Add(2 * time.Second)}
+	if b, err := d.connect(ctx, url); err == nil {
 		_ = b.Close()
 	}
 }
